@@ -284,6 +284,20 @@ Corridos **contra el programa desplegado en devnet**, no contra un validador loc
 
 El **17% del reparto** va precisamente al fondo que repone los créditos de Firecrawl y ElevenLabs: el modelo económico contempla el costo real de los sponsors, no los asume gratis.
 
+### Tracks a los que aplica
+
+| Track | Evidencia |
+| :--- | :--- |
+| **Best App Overall on Solana** | Programa Anchor con lógica económica real, desplegado y verificado en devnet, con demo pública funcionando end-to-end |
+| **Best Agentic App on Solana** | Un agente paga una API sin cuenta, sin API key y sin tarjeta, vía `HTTP 402` + firma on-chain. Es el caso de uso que ningún riel tradicional puede servir — ver [`scripts/03-agent-demo.ts`](scripts/03-agent-demo.ts) |
+| **Best Solana app using Firecrawl** | Extracción real del contenido, ejecutada **solo después** de verificar el pago on-chain |
+| **Best Solana app built with ElevenLabs** | Síntesis de voz del briefing, con el 17% del reparto destinado a reponer sus créditos |
+| **Best Solana app using Supabase** | Edge Function (Deno) como gateway `402`, verificando el recibo on-chain antes de gastar créditos de API |
+
+**No aplica**, y se dice explícitamente: *Best Seeker Mobile App* (no hay app móvil nativa ni integración con Solana Mobile Stack), *Best Solana app powered by Pollar* (no se usa), *Best Solana game using Byte* (no es un juego).
+
+*Best DeFi App on Solana* es un caso límite: KipuRun es infraestructura de pagos programables, no un primitivo DeFi — no hay préstamos, swaps ni rendimiento.
+
 ---
 
 ## Mercado y modelo de negocio
