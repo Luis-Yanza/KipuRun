@@ -216,6 +216,9 @@ function buildBriefing(markdown: string): string {
     .replace(/[#*_>`|]/g, "")
     .replace(/\n{2,}/g, ". ")
     .replace(/\s+/g, " ")
+    // Los saltos de parrafo se vuelven ". ", asi que un parrafo que ya
+    // terminaba en punto produce "..", audible como un tropiezo en el TTS.
+    .replace(/\.\s*\.+/g, ".")
     .trim();
 
   if (clean.length <= TTS_CHAR_LIMIT) return clean;
