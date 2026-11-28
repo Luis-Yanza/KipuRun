@@ -19,6 +19,7 @@ import {
   readTokenBalance,
   redeem,
   requestQuote,
+  toHex,
   type ToolResult,
   type ToolState,
 } from "@/lib/kipurun";
@@ -97,6 +98,7 @@ export default function Home() {
   const [signature, setSignature] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState<number | null>(null);
   const [flash, setFlash] = useState(false);
+  const [requestHash, setRequestHash] = useState<string | null>(null);
 
   const toolPda = useMemo(() => findToolPda(PROGRAM_ID, TOOL_ID)[0], []);
 
@@ -134,6 +136,7 @@ export default function Home() {
     try {
       setStep("quoting");
       const quote = await requestQuote(url);
+      setRequestHash(toHex(quote.requestHash));
 
       setStep("paying");
       const ix = buildPayInstruction({ payer: publicKey, requestHash: quote.requestHash, tool });
@@ -286,10 +289,15 @@ export default function Home() {
           />
         </div>
 
-        <p className="mt-4 border-t border-neutral-800 pt-3 font-mono text-xs text-neutral-500">
+        <p className="mt-4 font-mono text-xs text-neutral-500">
           suma = {formatUnits(split.creator + split.api + split.treasury)} · precio ={" "}
           {formatUnits(price)} · liquidado en una sola transacción atómica
         </p>
+
+        {/* El kipu: un nudo por ejecución, leído del contador on-chain */}
+        <div className="mt-5 border-t border-neutral-800 pt-4">
+          <KipuCord executions={Number(tool?.executions ?? 0n)} flash={flash} />
+        </div>
       </section>
 
       {/* Progreso del ciclo 402 */}
@@ -319,6 +327,8 @@ export default function Home() {
 
       {result && (
         <section className="mt-6 space-y-5">
+          <ReceiptTicket result={result} requestHash={requestHash} signature={signature} />
+
           {result.audioBase64 && (
             <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-5">
               <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-400">
@@ -356,19 +366,99 @@ export default function Home() {
         <FooterLink label="herramienta" href={explorerAddressUrl(toolPda)}>
           {TOOL_ID} · {toolPda.toBase58()}
         </FooterLink>
-        {signature && (
-          <FooterLink label="transacción" href={explorerTxUrl(signature)}>
-            {signature.slice(0, 32)}…
-          </FooterLink>
-        )}
-        {result && (
-          <FooterLink label="recibo" href={result.receipt.explorerUrl}>
-            ejecución #{result.executionIndex} · {result.receipt.pda}
-          </FooterLink>
-        )}
-        <p className="pt-2 text-neutral-600">gateway: {GATEWAY_URL}</p>
+        {/* La transacción y el recibo viven en el ticket, no aquí. */}
+        <p className="pt-2 truncate text-neutral-600">gateway: {GATEWAY_URL}</p>
       </footer>
     </main>
+  );
+}
+
+/**
+ * Recibo on-chain presentado como ticket.
+ *
+ * No es adorno: el `request_hash` es la semilla del PDA del recibo, y por eso
+ * el mismo pago no puede reutilizarse para una segunda ejecucion. Mostrarlo
+ * hace visible el mecanismo anti-replay.
+ */
+function ReceiptTicket({
+  result,
+  requestHash,
+  signature,
+}: {
+  result: ToolResult;
+  requestHash: string | null;
+  signature: string | null;
+}) {
+  const when = result.receipt.timestamp
+    ? new Date(Number(result.receipt.timestamp) * 1000).toLocaleString("es-EC", {
+        dateStyle: "short",
+        timeStyle: "medium",
+      })
+    : null;
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900/50">
+      <div className="border-b border-dashed border-neutral-700 px-5 py-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-mono text-xs uppercase tracking-widest text-neutral-400">
+            Recibo on-chain
+          </h2>
+          <span className="font-mono text-xs text-emerald-400">
+            #{result.executionIndex}
+          </span>
+        </div>
+      </div>
+
+      <dl className="space-y-2 px-5 py-4 font-mono text-xs">
+        <Row label="monto liquidado">
+          {result.amountPaid ? `${formatUnits(BigInt(result.amountPaid))} USDC` : "—"}
+        </Row>
+        {when && <Row label="marca de tiempo">{when}</Row>}
+        {requestHash && (
+          <Row label="hash de petición">
+            <span title={requestHash}>{requestHash.slice(0, 24)}…</span>
+          </Row>
+        )}
+        <Row label="recibo (PDA)">
+          <span title={result.receipt.pda}>{result.receipt.pda.slice(0, 24)}…</span>
+        </Row>
+      </dl>
+
+      <div className="border-t border-dashed border-neutral-700 px-5 py-3 font-mono text-xs">
+        <p className="text-neutral-500">
+          el PDA está sembrado con el hash de la petición: el mismo pago no sirve dos veces
+        </p>
+        <div className="mt-2 flex flex-wrap gap-4">
+          <a
+            href={result.receipt.explorerUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-emerald-400 underline decoration-emerald-700 hover:text-emerald-300"
+          >
+            ver recibo ↗
+          </a>
+          {signature && (
+            <a
+              href={explorerTxUrl(signature)}
+              target="_blank"
+              rel="noreferrer"
+              className="text-emerald-400 underline decoration-emerald-700 hover:text-emerald-300"
+            >
+              ver transacción ↗
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <dt className="shrink-0 text-neutral-500">{label}</dt>
+      <dd className="truncate text-neutral-200">{children}</dd>
+    </div>
   );
 }
 
@@ -439,6 +529,84 @@ function SplitRow({
       </div>
 
       {ata && <p className="mt-1 truncate font-mono text-[10px] text-neutral-600">{ata}</p>}
+    </div>
+  );
+}
+
+/** Cuantos nudos se dibujan antes de resumir con "+N". */
+const MAX_KNOTS = 22;
+
+/**
+ * Cuerda de kipu: un nudo por cada ejecucion liquidada on-chain.
+ *
+ * El kipu andino registraba cuentas con nudos verificables. Aqui los nudos no
+ * son decoracion: salen del contador `executions` del ToolRegistry, el mismo
+ * numero que puede auditarse en el Explorer.
+ */
+function KipuCord({ executions, flash }: { executions: number; flash: boolean }) {
+  const shown = Math.min(executions, MAX_KNOTS);
+  const hidden = Math.max(0, executions - MAX_KNOTS);
+
+  // Altura de la cuerda en x, con una leve caida para que no parezca una regla.
+  const cordY = (x: number) => 16 + 7 * Math.sin((Math.PI * (x - 8)) / 384);
+
+  const xs = Array.from({ length: shown }, (_, i) =>
+    shown === 1 ? 200 : 24 + (i * 352) / (shown - 1),
+  );
+
+  return (
+    <div>
+      <svg viewBox="0 0 400 68" className="w-full" role="img" aria-label="Cuerda de kipu">
+        {/* cuerda principal */}
+        <path
+          d="M 8 16 Q 200 30 392 16"
+          fill="none"
+          className="stroke-neutral-600"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+
+        {xs.map((x, i) => {
+          const y = cordY(x);
+          const len = 24 + (i % 3) * 5;
+          const isNewest = i === shown - 1;
+          const tone = isNewest ? "stroke-emerald-400" : "stroke-neutral-600";
+          const knotTone = isNewest ? "fill-emerald-400" : "fill-neutral-500";
+          return (
+            <g key={i} className={isNewest && flash ? "animate-pulse" : undefined}>
+              <line
+                x1={x}
+                y1={y}
+                x2={x}
+                y2={y + len}
+                className={tone}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              <ellipse
+                cx={x}
+                cy={y + len - 5}
+                rx={isNewest && flash ? 4.6 : 3.4}
+                ry={isNewest && flash ? 6.2 : 4.8}
+                className={knotTone}
+                style={{ transition: "all 400ms ease-out" }}
+              />
+            </g>
+          );
+        })}
+
+        {hidden > 0 && (
+          <text x="392" y="58" textAnchor="end" className="fill-neutral-500" fontSize="11">
+            +{hidden}
+          </text>
+        )}
+      </svg>
+
+      <p className="mt-1 text-center text-xs text-neutral-500">
+        {executions === 0
+          ? "sin ejecuciones todavía"
+          : `${executions} ${executions === 1 ? "nudo" : "nudos"} · una ejecución verificada on-chain cada uno`}
+      </p>
     </div>
   );
 }

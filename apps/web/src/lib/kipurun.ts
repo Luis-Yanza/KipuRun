@@ -192,7 +192,14 @@ export interface ToolResult {
   briefing?: string;
   audioBase64?: string;
   executionIndex: string;
-  receipt: { pda: string; explorerUrl: string };
+  /** Monto liquidado, en unidades minimas del mint. */
+  amountPaid?: string;
+  receipt: {
+    pda: string;
+    explorerUrl: string;
+    /** unix timestamp grabado on-chain, como string */
+    timestamp?: string;
+  };
   tx?: string | null;
 }
 
