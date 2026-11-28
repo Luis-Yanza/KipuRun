@@ -3,7 +3,7 @@
 **Micropagos por ejecución verificada sobre Solana.**
 Paga 0.03 USDC por una ejecución de IA — sin cuenta, sin suscripción, sin tarjeta de crédito.
 
-### → **[kipurun.vercel.app](https://kipurun.vercel.app)** · devnet · [video del pitch](#) · [programa en Explorer](https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet)
+### → **[kipurun.me](https://kipurun.me)** · devnet · [video del pitch](#) · [programa en Explorer](https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet)
 
 > **Dev3pack Global Hackathon 2026** · Local Build Station: Cuenca, Ecuador
 >
@@ -26,7 +26,9 @@ Paga 0.03 USDC por una ejecución de IA — sin cuenta, sin suscripción, sin ta
 11. [Cómo correrlo](#cómo-correrlo)
 12. [Estructura del repo](#estructura-del-repo)
 13. [Nota técnica para el jurado](#nota-técnica-para-el-jurado)
-14. [Roadmap](#roadmap)
+14. [Aplicaciones futuras](#aplicaciones-futuras)
+15. [Roadmap](#roadmap)
+16. [Equipo](#equipo)
 
 ---
 
@@ -190,7 +192,7 @@ let treasury_amount = price.checked_sub(creator_amount)?.checked_sub(api_amount)
 
 ### Como humano
 
-1. Abre **[kipurun.vercel.app](https://kipurun.vercel.app)**
+1. Abre **[kipurun.me](https://kipurun.me)**
 2. Conecta Phantom **en devnet** (Settings → Developer Settings → Devnet)
 3. Pide fondos de prueba: `npm run fund -- --address <tu_pubkey>`
 4. Pega una URL y pulsa **Ejecutar**
@@ -218,7 +220,7 @@ El ciclo entero automatizado está en [`scripts/03-agent-demo.ts`](scripts/03-ag
 | **Program ID** | [`ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA`](https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet) |
 | **Tool PDA** (`research-audio`, 0.03) | [`J67biJEQQYQiikrbbzZofG9DuSp3vja6tWfFFh9UdnHv`](https://explorer.solana.com/address/J67biJEQQYQiikrbbzZofG9DuSp3vja6tWfFFh9UdnHv?cluster=devnet) |
 | Mint de pago (mUSDC, 6 dec) | `HqmwFftFuYYG4qkcuomHF8UoAnG3po6U7ALms4XDsKL5` |
-| **Demo en vivo** | https://kipurun.vercel.app |
+| **Demo en vivo** | https://kipurun.me *(también en [kipurun.vercel.app](https://kipurun.vercel.app))* |
 | **Gateway (HTTP 402)** | `https://snwaxvxatwpwtyweespp.supabase.co/functions/v1/run-tool` |
 
 ### Una ejecución real, liquidada en 999 ms
@@ -448,6 +450,38 @@ KipuRun opera sobre confirmación optimista, que es lo apropiado para este ticke
 
 ---
 
+## Aplicaciones futuras
+
+La demo narra un paper, pero eso es el *caso de uso de muestra*, no el producto. Lo que KipuRun construye es un **riel de cobro por ejecución verificable**. Cualquier cosa que hoy se venda por suscripción pudiendo venderse por uso cabe aquí.
+
+### Donde esto aplica directamente
+
+**Economía máquina-a-máquina.** Es la aplicación que ninguna alternativa cubre. Un agente que necesita hacer OCR de un documento una sola vez, un agente de investigación comprando acceso a una base de datos por consulta, un enjambre de agentes repartiéndose tareas y pagándose entre sí. No tienen tarjeta; sí tienen wallet.
+
+**Datos y cómputo por consulta.** Datasets limpios, APIs de scraping, endpoints de inferencia, simulaciones científicas. Hoy todos se venden en paquetes mensuales que el usuario esporádico subsidia. El `ToolRegistry` ya soporta N herramientas con precios distintos: falta solo la interfaz para publicarlas.
+
+**Monetización para builders excluidos.** El reparto 80/17/3 generaliza a cualquier creador de herramientas. Una desarrolladora en Quito, La Paz o Lima publica un endpoint, fija su precio y cobra globalmente sin constituir una LLC en EE. UU. ni perder el 65% en comisiones. Este es el vector de crecimiento real del lado de la oferta.
+
+**Acceso educativo en mercados emergentes.** Universidades donde el estudiante promedio no tiene tarjeta internacional. Pagar 0.03 USD por una ejecución es viable donde 20 USD/mes no lo es. La red de **1,700+ universidades** alcanzada por Dev3pack es una cabeza de playa natural.
+
+**Archivos y conocimiento por acceso.** Hemerotecas, bases de datos académicas, registros públicos. El micropago falló en noticias (lección de Blendle) porque el lector no conoce la calidad antes de pagar; funciona cuando el recurso entrega **utilidad determinista**: un dato estructurado, un documento procesado, una consulta resuelta.
+
+### Oportunidades de negocio
+
+| Oportunidad | Por qué encaja |
+| :--- | :--- |
+| **The Bridge Accelerator** (dic. 2026) | Continuidad natural post-hackathon con producto funcionando en devnet |
+| **Alianza con los sponsors** | Firecrawl y ElevenLabs ganan un canal de distribución hacia usuarios que hoy no pueden pagarles una suscripción |
+| **Grants del ecosistema Solana** | x402 es prioridad declarada del ecosistema; esta es una implementación funcional con tracción demostrable |
+| **Universidades andinas** | Canal de adquisición de bajo costo con encaje cultural y geográfico |
+| **Servidor MCP** | Distribución pasiva: los agentes descubren y pagan herramientas sin integración manual |
+
+### El techo de esta idea
+
+Si el consumo de APIs se desagrega —y la tracción de x402 sugiere que va en esa dirección— el riel de cobro por ejecución deja de ser un nicho y pasa a ser infraestructura. KipuRun apunta a ser ese riel para quienes hoy están fuera: builders de mercados emergentes y agentes sin identidad bancaria.
+
+---
+
 ## Roadmap
 
 | Fase | Qué |
@@ -462,9 +496,12 @@ KipuRun opera sobre confirmación optimista, que es lo apropiado para este ticke
 
 ## Equipo
 
-Construido desde la **Universidad de Cuenca**, en la estación oficial del Dev3pack Hackathon en Ecuador.
+**Equipo KipuRun**
+**Luis Yanza** — estudiante de la Universidad de Cuenca, Ecuador.
 
-El encaje fundador-mercado no es retórico: el equipo vive ambas caras del problema — la exclusión de las pasarelas globales para cobrar desde Ecuador, y el costo prohibitivo de apilar suscripciones de IA para investigar y construir desde la región andina.
+Construido desde la estación oficial del Dev3pack Hackathon en Cuenca.
+
+El encaje fundador-mercado no es retórico. Son las dos caras del problema, vividas en primera persona: no poder abrir una pasarela global para cobrar desde Ecuador, y no poder costear 41 USD al mes en suscripciones de IA para investigar y construir desde la región andina. KipuRun es la herramienta que su propio autor necesitaba.
 
 ---
 
