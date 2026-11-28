@@ -40,7 +40,15 @@ function arg(name: string, fallback: string): string {
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 }
 
-const GATEWAY_URL = process.env.GATEWAY_URL ?? arg("gateway", "http://localhost:54321/functions/v1/run-tool");
+/** Gateway publico desplegado. Se sobreescribe con --gateway o GATEWAY_URL. */
+const DEFAULT_GATEWAY = "https://snwaxvxatwpwtyweespp.supabase.co/functions/v1/run-tool";
+const GATEWAY_URL = process.env.GATEWAY_URL ?? arg("gateway", DEFAULT_GATEWAY);
+
+/**
+ * Ensayo sin gastar cuota: se detiene tras el 402, sin pagar ni llamar a las
+ * APIs. Pensado para practicar la demo del video sin quemar creditos.
+ */
+const QUOTE_ONLY = process.argv.includes("--quote-only");
 const TARGET_URL = arg("url", "https://solana.com/x402");
 
 const dim = (s: string) => `\x1b[2m${s}\x1b[0m`;
@@ -114,6 +122,14 @@ async function main() {
     );
   }
   console.log(`${dim("   hash verificado localmente ✓")}`);
+
+  if (QUOTE_ONLY) {
+    console.log(
+      `\n${yellow("⏸")}  modo ensayo (--quote-only): no se paga ni se llama a las APIs.` +
+        `\n   Quita la bandera para ejecutar el ciclo completo.\n`,
+    );
+    return;
+  }
 
   const programId = new PublicKey(tool.programId);
   const [toolPda] = findToolPda(programId, tool.toolId);

@@ -18,7 +18,8 @@
     "test": "anchor test",
     "fund": "tsx scripts/05-fund-wallet.ts",
     "web:dev": "cd apps/web && npm run dev",
-    "web:build": "cd apps/web && npm run build"
+    "web:build": "cd apps/web && npm run build",
+    "demo:ensayo": "tsx scripts/03-agent-demo.ts --quote-only"
   },
   "dependencies": {
     "@coral-xyz/anchor": "^0.31.1",
