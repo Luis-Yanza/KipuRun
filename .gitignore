@@ -1,7 +1,7 @@
 # Rust / Anchor
 target/
 **/*.rs.bk
-Cargo.lock
+# Cargo.lock SI se comitea: build reproducible para quien clone el repo
 test-ledger/
 .anchor/
 
