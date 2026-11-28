@@ -1,0 +1,398 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { Transaction } from "@solana/web3.js";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { getAssociatedTokenAddressSync } from "@solana/spl-token";
+import {
+  GATEWAY_URL,
+  PROGRAM_ID,
+  TOOL_ID,
+  buildPayInstruction,
+  computeSplit,
+  explorerAddressUrl,
+  explorerTxUrl,
+  fetchToolState,
+  findToolPda,
+  formatUnits,
+  readTokenBalance,
+  redeem,
+  requestQuote,
+  type ToolResult,
+  type ToolState,
+} from "@/lib/kipurun";
+
+// El boton de wallet lee estado del navegador: sin ssr:false hay mismatch de hidratacion.
+const WalletMultiButton = dynamic(
+  () => import("@solana/wallet-adapter-react-ui").then((m) => m.WalletMultiButton),
+  { ssr: false, loading: () => <div className="h-12 w-44 rounded-lg bg-neutral-800" /> },
+);
+
+type Step = "idle" | "quoting" | "paying" | "executing" | "done";
+
+interface Balances {
+  payer: bigint;
+  creator: bigint;
+  api: bigint;
+  treasury: bigint;
+}
+
+const DEFAULT_URL = "https://solana.com/x402";
+
+export default function Home() {
+  const { connection } = useConnection();
+  const { publicKey, sendTransaction, connected } = useWallet();
+
+  const [url, setUrl] = useState(DEFAULT_URL);
+  const [tool, setTool] = useState<ToolState | null>(null);
+  const [balances, setBalances] = useState<Balances | null>(null);
+  const [step, setStep] = useState<Step>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ToolResult | null>(null);
+  const [signature, setSignature] = useState<string | null>(null);
+  const [elapsedMs, setElapsedMs] = useState<number | null>(null);
+
+  const toolPda = useMemo(() => findToolPda(PROGRAM_ID, TOOL_ID)[0], []);
+
+  const refresh = useCallback(async () => {
+    try {
+      // Se relee SIEMPRE del registro on-chain: cachear el estado dejaba el
+      // contador de ejecuciones congelado en el valor del montaje.
+      const state = await fetchToolState(connection);
+      setTool(state);
+      const payerAta = publicKey ? getAssociatedTokenAddressSync(state.mint, publicKey) : null;
+      const [creator, api, treasury, payer] = await Promise.all([
+        readTokenBalance(connection, state.creatorAta),
+        readTokenBalance(connection, state.apiVaultAta),
+        readTokenBalance(connection, state.treasuryAta),
+        payerAta ? readTokenBalance(connection, payerAta) : Promise.resolve(0n),
+      ]);
+      setBalances({ creator, api, treasury, payer });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }, [connection, publicKey]);
+
+  useEffect(() => {
+    void refresh();
+    // Sin polling automatico: el RPC publico de devnet responde 429 con facilidad.
+  }, [refresh]);
+
+  const run = useCallback(async () => {
+    if (!publicKey || !tool) return;
+    setError(null);
+    setResult(null);
+    setSignature(null);
+    setElapsedMs(null);
+
+    try {
+      setStep("quoting");
+      const quote = await requestQuote(url);
+
+      setStep("paying");
+      const ix = buildPayInstruction({ payer: publicKey, requestHash: quote.requestHash, tool });
+      const tx = new Transaction().add(ix);
+      const sig = await sendTransaction(tx, connection);
+
+      // El cronometro arranca DESPUES de la firma: si incluye el tiempo que
+      // tarda la persona en aprobar en Phantom, el numero no mide la red.
+      const confirmStart = Date.now();
+      await connection.confirmTransaction(sig, "confirmed");
+      setSignature(sig);
+      setElapsedMs(Date.now() - confirmStart);
+
+      setStep("executing");
+      const out = await redeem({
+        url,
+        nonce: quote.nonce,
+        requestHash: quote.requestHash,
+        signature: sig,
+      });
+      setResult(out);
+      setStep("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      setStep("idle");
+    } finally {
+      await refresh();
+    }
+  }, [publicKey, tool, url, sendTransaction, connection, refresh]);
+
+  const price = tool?.price ?? 30_000n;
+  const split = useMemo(
+    () => computeSplit(price, tool?.creatorBps ?? 8000, tool?.apiBps ?? 1700),
+    [price, tool],
+  );
+  const busy = step === "quoting" || step === "paying" || step === "executing";
+  const hasFunds = (balances?.payer ?? 0n) >= price;
+
+  return (
+    <main className="mx-auto w-full max-w-3xl px-6 py-10">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">KipuRun</h1>
+          <p className="mt-1 text-sm text-neutral-400">
+            Micropagos por ejecución verificada sobre Solana
+          </p>
+        </div>
+        <WalletMultiButton />
+      </header>
+
+      <section className="mt-10">
+        <label htmlFor="url" className="block text-sm font-medium text-neutral-300">
+          Pega el link de un paper o documentación técnica
+        </label>
+        <input
+          id="url"
+          type="url"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          disabled={busy}
+          placeholder="https://arxiv.org/abs/..."
+          className="mt-2 w-full rounded-lg border border-neutral-800 bg-neutral-900 px-4 py-3 font-mono text-sm outline-none placeholder:text-neutral-600 focus:border-neutral-600 disabled:opacity-50"
+        />
+
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            onClick={run}
+            disabled={!connected || busy || !tool || !hasFunds || !url}
+            className="rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-neutral-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-neutral-800 disabled:text-neutral-500"
+          >
+            {busy ? labelFor(step) : `Extraer + briefing de audio — ${formatUnits(price)} USDC`}
+          </button>
+
+          <button
+            onClick={() => void refresh()}
+            disabled={busy}
+            className="rounded-lg border border-neutral-800 px-4 py-3 text-sm text-neutral-400 transition hover:border-neutral-600 hover:text-neutral-200 disabled:opacity-50"
+          >
+            Refrescar saldos
+          </button>
+        </div>
+
+        {!connected && (
+          <p className="mt-3 text-sm text-amber-400">Conecta tu wallet para ejecutar.</p>
+        )}
+        {connected && !hasFunds && (
+          <p className="mt-3 text-sm text-amber-400">
+            Tu wallet no tiene {formatUnits(price)} mUSDC. Fondéala con{" "}
+            <code className="rounded bg-neutral-900 px-1.5 py-0.5 font-mono text-xs">
+              npm run fund -- --address {publicKey?.toBase58() ?? "<tu wallet>"}
+            </code>
+          </p>
+        )}
+      </section>
+
+      {/* Reparto en vivo: lo que hace visible la logica del contrato */}
+      <section className="mt-10 rounded-xl border border-neutral-800 bg-neutral-900/50 p-5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-400">
+            Reparto en vivo
+          </h2>
+          {tool && (
+            <span className="font-mono text-xs text-neutral-500">
+              {tool.executions.toString()} ejecuciones on-chain
+            </span>
+          )}
+        </div>
+
+        <div className="mt-4 space-y-3">
+          <SplitRow
+            label="Creador del flujo"
+            bps={tool?.creatorBps ?? 8000}
+            share={split.creator}
+            balance={balances?.creator}
+            ata={tool?.creatorAta.toBase58()}
+            color="bg-emerald-500"
+          />
+          <SplitRow
+            label="Fondo de créditos API"
+            bps={tool?.apiBps ?? 1700}
+            share={split.api}
+            balance={balances?.api}
+            ata={tool?.apiVaultAta.toBase58()}
+            color="bg-sky-500"
+          />
+          <SplitRow
+            label="Tesorería del protocolo"
+            bps={tool?.treasuryBps ?? 300}
+            share={split.treasury}
+            balance={balances?.treasury}
+            ata={tool?.treasuryAta.toBase58()}
+            color="bg-violet-500"
+          />
+        </div>
+
+        <p className="mt-4 border-t border-neutral-800 pt-3 font-mono text-xs text-neutral-500">
+          suma = {formatUnits(split.creator + split.api + split.treasury)} · precio ={" "}
+          {formatUnits(price)} · liquidado en una sola transacción atómica
+        </p>
+      </section>
+
+      {/* Progreso del ciclo 402 */}
+      {(busy || signature) && (
+        <section className="mt-6 space-y-2 rounded-xl border border-neutral-800 bg-neutral-900/50 p-5 font-mono text-xs">
+          <Line done={step !== "quoting"} active={step === "quoting"}>
+            POST /run-tool sin pago → 402 Payment Required
+          </Line>
+          <Line done={!!signature} active={step === "paying"}>
+            firma pay_and_settle_call
+            {elapsedMs !== null && (
+              <span className="text-neutral-500"> · confirmado en {elapsedMs} ms</span>
+            )}
+          </Line>
+          <Line done={!!result} active={step === "executing"}>
+            POST /run-tool con X-PAYMENT → verificación on-chain + ejecución
+          </Line>
+        </section>
+      )}
+
+      {error && (
+        <section className="mt-6 rounded-xl border border-red-900/60 bg-red-950/30 p-5">
+          <h2 className="text-sm font-semibold text-red-300">Error</h2>
+          <p className="mt-1 break-words font-mono text-xs text-red-200">{error}</p>
+        </section>
+      )}
+
+      {result && (
+        <section className="mt-6 space-y-5">
+          {result.audioBase64 && (
+            <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-5">
+              <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-400">
+                Briefing de audio
+              </h2>
+              <audio
+                controls
+                className="mt-3 w-full"
+                src={`data:audio/mpeg;base64,${result.audioBase64}`}
+              />
+              {result.briefing && (
+                <p className="mt-3 text-sm leading-relaxed text-neutral-400">{result.briefing}</p>
+              )}
+            </div>
+          )}
+
+          <div className="rounded-xl border border-neutral-800 bg-neutral-900/50 p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-400">
+              Markdown extraído
+              <span className="ml-2 font-normal normal-case text-neutral-600">
+                {result.markdown.length.toLocaleString("es")} caracteres
+              </span>
+            </h2>
+            <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-neutral-950 p-4 text-xs leading-relaxed text-neutral-300">
+              {result.markdown}
+            </pre>
+          </div>
+        </section>
+      )}
+
+      <footer className="mt-10 space-y-1.5 border-t border-neutral-800 pt-5 font-mono text-xs text-neutral-500">
+        <FooterLink label="programa" href={explorerAddressUrl(PROGRAM_ID)}>
+          {PROGRAM_ID.toBase58()}
+        </FooterLink>
+        <FooterLink label="herramienta" href={explorerAddressUrl(toolPda)}>
+          {TOOL_ID} · {toolPda.toBase58()}
+        </FooterLink>
+        {signature && (
+          <FooterLink label="transacción" href={explorerTxUrl(signature)}>
+            {signature.slice(0, 32)}…
+          </FooterLink>
+        )}
+        {result && (
+          <FooterLink label="recibo" href={result.receipt.explorerUrl}>
+            ejecución #{result.executionIndex} · {result.receipt.pda}
+          </FooterLink>
+        )}
+        <p className="pt-2 text-neutral-600">gateway: {GATEWAY_URL}</p>
+      </footer>
+    </main>
+  );
+}
+
+function labelFor(step: Step): string {
+  if (step === "quoting") return "Pidiendo cotización…";
+  if (step === "paying") return "Firma en tu wallet…";
+  if (step === "executing") return "Ejecutando herramienta…";
+  return "…";
+}
+
+function SplitRow({
+  label,
+  bps,
+  share,
+  balance,
+  ata,
+  color,
+}: {
+  label: string;
+  bps: number;
+  share: bigint;
+  balance?: bigint;
+  ata?: string;
+  color: string;
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="text-neutral-300">
+          {label}
+          <span className="ml-2 text-xs text-neutral-500">{bps / 100}%</span>
+        </span>
+        <span className="font-mono text-neutral-400">
+          +{formatUnits(share)}
+          <span className="ml-3 text-neutral-200">
+            {balance === undefined ? "…" : formatUnits(balance)}
+          </span>
+        </span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-800">
+        <div className={`h-full ${color}`} style={{ width: `${bps / 100}%` }} />
+      </div>
+      {ata && <p className="mt-1 truncate font-mono text-[10px] text-neutral-600">{ata}</p>}
+    </div>
+  );
+}
+
+function Line({
+  done,
+  active,
+  children,
+}: {
+  done: boolean;
+  active: boolean;
+  children: React.ReactNode;
+}) {
+  const mark = done ? "✓" : active ? "→" : "·";
+  const tone = done ? "text-emerald-400" : active ? "text-amber-400" : "text-neutral-600";
+  return (
+    <p className={tone}>
+      <span className="mr-2 inline-block w-3">{mark}</span>
+      {children}
+    </p>
+  );
+}
+
+function FooterLink({
+  label,
+  href,
+  children,
+}: {
+  label: string;
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <p className="truncate">
+      <span className="text-neutral-600">{label}: </span>
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="text-neutral-400 underline decoration-neutral-700 hover:text-neutral-200"
+      >
+        {children}
+      </a>
+    </p>
+  );
+}

@@ -1,0 +1,25 @@
+[package]
+name = "kipurun"
+version = "0.1.0"
+description = "KipuRun — micropagos por ejecucion verificada sobre Solana"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "kipurun"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+# Necesario para que `anchor build` genere el IDL en Anchor 0.30+
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[dependencies]
+# Alineado con `anchor --version` (anchor-cli 1.2.2). Si cambias de version de
+# CLI, cambia estas dos: un mismatch es la causa mas comun de errores de build
+# incomprensibles.
+anchor-lang = "1.2.2"
+anchor-spl = "1.2.2"

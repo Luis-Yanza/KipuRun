@@ -1,0 +1,24 @@
+# Rust / Anchor
+target/
+**/*.rs.bk
+Cargo.lock
+test-ledger/
+.anchor/
+
+# Node
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+
+# Estado local: CONTIENE CLAVES PRIVADAS DE DEVNET. No comitear.
+.kipurun/
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Sistema
+.DS_Store
+*.log

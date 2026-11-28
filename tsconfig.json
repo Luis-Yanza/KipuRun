@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ES2022",
+    "moduleResolution": "bundler",
+    "types": ["node", "mocha", "chai"],
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": false
+  },
+  "include": ["scripts/**/*.ts", "tests/**/*.ts", "packages/**/*.ts"],
+  "exclude": ["node_modules", "apps/gateway", "target"]
+}

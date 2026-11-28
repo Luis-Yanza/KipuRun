@@ -1,0 +1,38 @@
+{
+  "name": "kipurun",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Micropagos por ejecucion verificada sobre Solana — Dev3pack Global Hackathon 2026",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "setup": "tsx scripts/01-setup-mint.ts",
+    "init-tool": "tsx scripts/02-init-tool.ts",
+    "demo": "tsx scripts/03-agent-demo.ts",
+    "demo:replay": "tsx scripts/03-agent-demo.ts --test-replay",
+    "pay": "tsx scripts/04-pay-once.ts",
+    "gateway:dev": "cd apps/gateway && PATH=\"$HOME/.deno/bin:$PATH\" deno run -A --env-file=.env --watch supabase/functions/run-tool/index.ts",
+    "gateway:deploy": "cd apps/gateway && npx supabase functions deploy run-tool --no-verify-jwt",
+    "gateway:link": "cd apps/gateway && npx supabase link",
+    "gateway:secrets": "cd apps/gateway && npx supabase secrets set --env-file .env",
+    "test": "anchor test",
+    "fund": "tsx scripts/05-fund-wallet.ts",
+    "web:dev": "cd apps/web && npm run dev",
+    "web:build": "cd apps/web && npm run build"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.95.8"
+  },
+  "devDependencies": {
+    "@types/chai": "^4.3.20",
+    "@types/mocha": "^10.0.9",
+    "@types/node": "^22.9.0",
+    "chai": "^4.5.0",
+    "mocha": "^10.8.2",
+    "supabase": "^3.4.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}
