@@ -26,6 +26,7 @@
     "@solana/web3.js": "^1.95.8"
   },
   "devDependencies": {
+    "@types/bn.js": "^5.2.0",
     "@types/chai": "^4.3.20",
     "@types/mocha": "^10.0.9",
     "@types/node": "^22.9.0",
@@ -34,5 +35,9 @@
     "supabase": "^3.4.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"
-  }
+  },
+  "workspaces": [
+    "apps/web",
+    "packages/sdk"
+  ]
 }

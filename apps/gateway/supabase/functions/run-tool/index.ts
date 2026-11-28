@@ -37,8 +37,14 @@ const TOOLS: Record<string, { price: bigint; description: string }> = {
 
 const SPLIT = { creatorBps: 8_000, apiBps: 1_700, treasuryBps: 300 };
 
-/** Limite de caracteres enviados a TTS. Protege cuota y tiempo del demo. */
-const TTS_CHAR_LIMIT = 800;
+/**
+ * Limite de caracteres enviados a TTS. Protege la cuota de ElevenLabs y el
+ * ritmo del demo: ~150 caracteres son unos 17 segundos de audio (medido).
+ *
+ * ElevenLabs cobra aproximadamente un credito por caracter, asi que este
+ * numero es directamente el costo por ejecucion.
+ */
+const TTS_CHAR_LIMIT = Number(Deno.env.get("TTS_CHAR_LIMIT") ?? "150");
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -214,8 +220,11 @@ function buildBriefing(markdown: string): string {
 
   if (clean.length <= TTS_CHAR_LIMIT) return clean;
   const cut = clean.slice(0, TTS_CHAR_LIMIT);
+
+  // El umbral es relativo al limite. Con un valor fijo (p. ej. 200), cualquier
+  // limite por debajo de el nunca cortaba en punto y partia la palabra.
   const lastStop = cut.lastIndexOf(". ");
-  return lastStop > 200 ? cut.slice(0, lastStop + 1) : cut;
+  return lastStop > TTS_CHAR_LIMIT * 0.4 ? cut.slice(0, lastStop + 1) : cut;
 }
 
 // ------------------------------------------------------------------ handler

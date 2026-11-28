@@ -1,0 +1,12 @@
+{
+  "name": "@kipurun/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PDAs, request hash y verificacion de recibos — compartido entre frontend, scripts y tests",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@solana/web3.js": "^1.95.8"
+  }
+}
