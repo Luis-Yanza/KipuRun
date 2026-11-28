@@ -2,6 +2,8 @@
 
 **Micropagos por ejecución verificada sobre Solana.** Paga 0.03 USDC por una ejecución de IA — sin cuenta, sin suscripción, sin tarjeta.
 
+### → Demo en vivo: **[kipurun.vercel.app](https://kipurun.vercel.app)**  ·  devnet
+
 > Dev3pack Global Hackathon 2026 · Cuenca, Ecuador
 > El *kipu* andino registraba cuentas mediante nudos verificables. KipuRun hace lo mismo con recibos on-chain: cada ejecución deja su propio nudo, atado criptográficamente a la petición que lo originó.
 
@@ -208,8 +210,8 @@ El mint de pago es propio, así que la autoridad de acuñación vive en la walle
 | **Program ID** | [`ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA`](https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet) |
 | **Tool PDA** (`research-audio`, 0.03) | [`J67biJEQQYQiikrbbzZofG9DuSp3vja6tWfFFh9UdnHv`](https://explorer.solana.com/address/J67biJEQQYQiikrbbzZofG9DuSp3vja6tWfFFh9UdnHv?cluster=devnet) |
 | Mint de pago (mUSDC, 6 dec) | `HqmwFftFuYYG4qkcuomHF8UoAnG3po6U7ALms4XDsKL5` |
-| Gateway | local (`:8000`) — deploy a Supabase pendiente |
-| Frontend | local (`:3000`) — deploy a Vercel pendiente |
+| **Demo en vivo** | **https://kipurun.vercel.app** |
+| **Gateway (HTTP 402)** | `https://snwaxvxatwpwtyweespp.supabase.co/functions/v1/run-tool` |
 
 **Ciclo completo verificado end-to-end** con Firecrawl y ElevenLabs reales:
 
