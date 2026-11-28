@@ -213,12 +213,18 @@ function buildBriefing(markdown: string): string {
   const clean = markdown
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "") // imagenes
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") // links -> texto
+    // Los encabezados se eliminan ANTES de limpiar los '#': al colapsar los
+    // saltos de parrafo en ". ", un titulo como "Que resuelve" se convertiria
+    // en una frase suelta y el TTS lo narraria en medio de la prosa.
+    .replace(/^#{1,6}\s.*$/gm, "")
     .replace(/[#*_>`|]/g, "")
     .replace(/\n{2,}/g, ". ")
     .replace(/\s+/g, " ")
     // Los saltos de parrafo se vuelven ". ", asi que un parrafo que ya
     // terminaba en punto produce "..", audible como un tropiezo en el TTS.
     .replace(/\.\s*\.+/g, ".")
+    // Un encabezado eliminado al inicio deja un ". " huerfano al colapsar.
+    .replace(/^[\s.]+/, "")
     .trim();
 
   if (clean.length <= TTS_CHAR_LIMIT) return clean;
