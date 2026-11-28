@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Transaction } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
@@ -40,6 +40,50 @@ interface Balances {
 
 const DEFAULT_URL = "https://solana.com/x402";
 
+/** Cuanto dura el resaltado tras liquidar un pago. */
+const FLASH_MS = 3000;
+
+/**
+ * Anima un valor numerico hasta su destino con easing.
+ *
+ * El objetivo es que el reparto se VEA moverse: un numero que salta de golpe
+ * no se percibe en un video de 15 segundos, uno que cuenta hacia arriba si.
+ */
+function useCountUp(target: number, durationMs = 1100): number {
+  const [value, setValue] = useState(target);
+  const fromRef = useRef(target);
+
+  useEffect(() => {
+    const from = fromRef.current;
+    if (from === target) return;
+
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / durationMs);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setValue(from + (target - from) * eased);
+      if (p < 1) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        fromRef.current = target;
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      fromRef.current = target;
+    };
+  }, [target, durationMs]);
+
+  return value;
+}
+
+/** Unidades minimas -> numero decimal, para animar. */
+function toDecimal(units: bigint | undefined): number {
+  return units === undefined ? 0 : Number(units) / 10 ** 6;
+}
+
 export default function Home() {
   const { connection } = useConnection();
   const { publicKey, sendTransaction, connected } = useWallet();
@@ -52,6 +96,7 @@ export default function Home() {
   const [result, setResult] = useState<ToolResult | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
   const [elapsedMs, setElapsedMs] = useState<number | null>(null);
+  const [flash, setFlash] = useState(false);
 
   const toolPda = useMemo(() => findToolPda(PROGRAM_ID, TOOL_ID)[0], []);
 
@@ -111,6 +156,11 @@ export default function Home() {
       });
       setResult(out);
       setStep("done");
+
+      // El resaltado se enciende antes del refresh del `finally`, para que al
+      // llegar los saldos nuevos la fila ya este destacada mientras cuenta.
+      setFlash(true);
+      window.setTimeout(() => setFlash(false), FLASH_MS);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setStep("idle");
@@ -171,6 +221,15 @@ export default function Home() {
           </button>
         </div>
 
+        {/* Tira comparativa: hace el argumento del pitch sin necesidad de narrarlo */}
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Rail label="Stripe" value={"rechaza < $0.50"} />
+          <Rail label="PayPal Ecuador" value="−65% + $10 retiro" />
+          {/* 2 decimales a proposito: en un chip de comparacion, $0.03 lee
+              mejor que $0.030000. El detalle exacto vive en el reparto. */}
+          <Rail label="KipuRun" value={`$${toDecimal(price).toFixed(2)} · una vez`} good />
+        </div>
+
         {!connected && (
           <p className="mt-3 text-sm text-amber-400">Conecta tu wallet para ejecutar.</p>
         )}
@@ -205,6 +264,7 @@ export default function Home() {
             balance={balances?.creator}
             ata={tool?.creatorAta.toBase58()}
             color="bg-emerald-500"
+            flash={flash}
           />
           <SplitRow
             label="Fondo de créditos API"
@@ -213,6 +273,7 @@ export default function Home() {
             balance={balances?.api}
             ata={tool?.apiVaultAta.toBase58()}
             color="bg-sky-500"
+            flash={flash}
           />
           <SplitRow
             label="Tesorería del protocolo"
@@ -221,6 +282,7 @@ export default function Home() {
             balance={balances?.treasury}
             ata={tool?.treasuryAta.toBase58()}
             color="bg-violet-500"
+            flash={flash}
           />
         </div>
 
@@ -324,6 +386,7 @@ function SplitRow({
   balance,
   ata,
   color,
+  flash,
 }: {
   label: string;
   bps: number;
@@ -331,25 +394,81 @@ function SplitRow({
   balance?: bigint;
   ata?: string;
   color: string;
+  flash: boolean;
 }) {
+  const animated = useCountUp(toDecimal(balance));
+
   return (
-    <div>
+    <div
+      className={`-mx-2 rounded-lg px-2 py-1.5 transition-colors duration-500 ${
+        flash ? "bg-emerald-500/10 ring-1 ring-emerald-500/40" : "ring-1 ring-transparent"
+      }`}
+    >
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-neutral-300">
           {label}
           <span className="ml-2 text-xs text-neutral-500">{bps / 100}%</span>
         </span>
-        <span className="font-mono text-neutral-400">
-          +{formatUnits(share)}
-          <span className="ml-3 text-neutral-200">
-            {balance === undefined ? "…" : formatUnits(balance)}
+
+        <span className="flex items-baseline gap-3 font-mono">
+          {/* El incremento solo aparece en el momento de la liquidacion */}
+          <span
+            className={`text-emerald-400 transition-all duration-500 ${
+              flash ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"
+            }`}
+          >
+            +{formatUnits(share)}
+          </span>
+          <span
+            className={`tabular-nums transition-colors duration-500 ${
+              flash ? "text-emerald-300" : "text-neutral-200"
+            }`}
+          >
+            {balance === undefined ? "…" : animated.toFixed(6)}
           </span>
         </span>
       </div>
+
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-800">
-        <div className={`h-full ${color}`} style={{ width: `${bps / 100}%` }} />
+        <div
+          className={`h-full ${color} transition-opacity duration-500 ${
+            flash ? "opacity-100" : "opacity-70"
+          }`}
+          style={{ width: `${bps / 100}%` }}
+        />
       </div>
+
       {ata && <p className="mt-1 truncate font-mono text-[10px] text-neutral-600">{ata}</p>}
+    </div>
+  );
+}
+
+/** Chip de la tira comparativa de rieles de pago. */
+function Rail({
+  label,
+  value,
+  good = false,
+}: {
+  label: string;
+  value: string;
+  good?: boolean;
+}) {
+  return (
+    <div
+      className={`flex-1 min-w-[9rem] rounded-lg border px-3 py-2 ${
+        good
+          ? "border-emerald-500/40 bg-emerald-500/10"
+          : "border-neutral-800 bg-neutral-900/50"
+      }`}
+    >
+      <p className={`text-[11px] ${good ? "text-emerald-400" : "text-neutral-500"}`}>{label}</p>
+      <p
+        className={`mt-0.5 font-mono text-sm ${
+          good ? "text-emerald-300" : "text-neutral-400 line-through decoration-red-500/60"
+        }`}
+      >
+        {value}
+      </p>
     </div>
   );
 }
