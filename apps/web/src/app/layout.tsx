@@ -25,7 +25,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-neutral-950 text-neutral-100">
+      {/* El fondo y el color base los define globals.css, no estas clases:
+          en Tailwind v4 el CSS sin capa gana sobre las utilidades. */}
+      <body className="min-h-full flex flex-col">
         <WalletProviders>{children}</WalletProviders>
       </body>
     </html>

@@ -1,8 +1,21 @@
 @import "tailwindcss";
 
+/*
+ * KipuRun se diseña en oscuro a proposito: la demo se graba en video y las
+ * barras del reparto tienen mucho mas contraste sobre fondo oscuro.
+ *
+ * Importante: estas reglas van SIN @layer, asi que en Tailwind v4 ganan sobre
+ * las utilidades (`bg-*`, `text-*`). Esta hoja es la fuente de verdad del
+ * fondo y el color base; no intentes sobreescribirlos con clases en el body.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Neutro oscuro, no negro puro: menos duro en pantalla y en camara. */
+  --background: #0e0e10;
+  --foreground: #ededed;
+
+  /* Hace que scrollbars y controles nativos se rendericen en oscuro. */
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -12,15 +25,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* Geist viene de las variables que inyecta next/font en <html>. */
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
