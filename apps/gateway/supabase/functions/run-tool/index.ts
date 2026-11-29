@@ -218,6 +218,16 @@ function buildBriefing(markdown: string): string {
     // en una frase suelta y el TTS lo narraria en medio de la prosa.
     .replace(/^#{1,6}\s.*$/gm, "")
     .replace(/[#*_>`|]/g, "")
+    // Google Docs exporta los encabezados como parrafos sin marcas, asi que
+    // el filtro de '#' no los alcanza. Heuristica: una linea de pocas palabras
+    // sin puntuacion final es un titulo, no prosa que deba narrarse.
+    .split("\n")
+    .filter((line) => {
+      const t = line.trim();
+      if (!t) return true; // los saltos marcan parrafos: se conservan
+      return !(t.split(/\s+/).length <= 6 && !/[.!?:;,)]$/.test(t));
+    })
+    .join("\n")
     .replace(/\n{2,}/g, ". ")
     .replace(/\s+/g, " ")
     // Los saltos de parrafo se vuelven ". ", asi que un parrafo que ya
