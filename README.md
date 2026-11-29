@@ -3,15 +3,15 @@
 </p>
 
 <p align="center">
-  <strong>Micropagos por ejecución verificada sobre Solana.</strong><br>
-  Paga 0.03 USDC por una ejecución de IA — sin cuenta, sin suscripción, sin tarjeta de crédito.
+  <strong>Verified pay-per-execution micropayments on Solana.</strong><br>
+  Pay 0.03 USDC for a single AI execution — no account, no subscription, no credit card.
 </p>
 
 <p align="center">
   <a href="https://kipurun.me"><b>kipurun.me</b></a> ·
-  <a href="#pruébalo-en-2-minutos">cómo probarlo</a> ·
-  <a href="https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet">programa en Explorer</a> ·
-  <a href="#">video del pitch</a>
+  <a href="#try-it-in-2-minutes">try it</a> ·
+  <a href="https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet">program on Explorer</a> ·
+  <a href="#">pitch video</a>
 </p>
 
 <p align="center">
@@ -22,196 +22,198 @@
   <img alt="MIT" src="https://img.shields.io/badge/license-MIT-888?style=flat-square&labelColor=0e0e10">
 </p>
 
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+
 ---
 
 > **Dev3pack Global Hackathon 2026** · Local Build Station: Cuenca, Ecuador
 >
-> El *kipu* andino registraba cuentas mediante nudos verificables en cuerdas. KipuRun hace lo mismo con recibos on-chain: cada ejecución deja su propio nudo, atado criptográficamente a la petición que lo originó. Los tres nudos del logo son los tres destinos del reparto: **80%** al creador, **17%** al fondo de APIs, **3%** al protocolo.
+> The Andean *quipu* recorded accounts as verifiable knots on cords. KipuRun does the same with on-chain receipts: every execution leaves its own knot, cryptographically tied to the request that produced it. The three knots in the logo are the three destinations of the split: **80%** creator, **17%** API fund, **3%** protocol.
 
 ---
 
-## Índice
+## Table of contents
 
-1. [El problema](#el-problema)
-2. [Por qué ahora](#por-qué-ahora)
-3. [La solución](#la-solución)
-4. [Cómo funciona](#cómo-funciona)
-5. [Por qué esto no es un transfer disfrazado](#por-qué-esto-no-es-un-transfer-disfrazado)
-6. [Pruébalo en 2 minutos](#pruébalo-en-2-minutos)
-7. [Evidencia on-chain](#evidencia-on-chain)
-8. [Integración con los sponsors](#integración-con-los-sponsors)
-9. [Mercado y modelo de negocio](#mercado-y-modelo-de-negocio)
-10. [Qué está construido y qué no](#qué-está-construido-y-qué-no)
-11. [Cómo correrlo](#cómo-correrlo)
-12. [Estructura del repo](#estructura-del-repo)
-13. [Nota técnica para el jurado](#nota-técnica-para-el-jurado)
-14. [Aplicaciones futuras](#aplicaciones-futuras)
+1. [The problem](#the-problem)
+2. [Why now](#why-now)
+3. [The solution](#the-solution)
+4. [How it works](#how-it-works)
+5. [Why this is not a disguised transfer](#why-this-is-not-a-disguised-transfer)
+6. [Try it in 2 minutes](#try-it-in-2-minutes)
+7. [On-chain evidence](#on-chain-evidence)
+8. [Sponsor integrations](#sponsor-integrations)
+9. [Market and business model](#market-and-business-model)
+10. [What is built and what is not](#what-is-built-and-what-is-not)
+11. [Running it locally](#running-it-locally)
+12. [Repo structure](#repo-structure)
+13. [Technical note for judges](#technical-note-for-judges)
+14. [Future applications](#future-applications)
 15. [Roadmap](#roadmap)
-16. [Equipo](#equipo)
+16. [Team](#team)
 
 ---
 
-## El problema
+## The problem
 
-### Hay una fractura estructural bajo los 2 dólares
+### There is a structural gap below two dollars
 
-Las pasarelas tradicionales no están rotas por descuido: su estructura de costos las vuelve matemáticamente inviables en tickets pequeños. El costo relativo diverge hacia el infinito conforme el precio tiende a cero.
+Traditional payment rails are not broken by neglect: their cost structure makes them mathematically unviable at small tickets. Relative cost diverges toward infinity as the price approaches zero.
 
-| Riel | Cobro de **0.10 USD** | Cobro de **0.50 USD** |
+| Rail | On a **$0.10** charge | On a **$0.50** charge |
 | :--- | :--- | :--- |
-| **Stripe** (EE. UU., doméstico) | **Rechazado** — mínimo técnico de 0.50 USD | retiene 0.33 USD (**65.4%** internacional) |
-| **PayPal Ecuador** (tarifa micropagos) | retiene **56.5%** | retiene ~19% |
-| **PayPal Ecuador** (retiro al banco) | — | **10.00 USD mínimo** por retiro |
-| **Solana** (mediana Q3 2026) | 0.0005 USD (**0.5%**) | 0.0005 USD (**0.1%**) |
+| **Stripe** (US, domestic) | **Rejected** — $0.50 technical minimum | keeps $0.33 (**65.4%** international) |
+| **PayPal Ecuador** (micropayment rate) | keeps **56.5%** | keeps ~19% |
+| **PayPal Ecuador** (bank withdrawal) | — | **$10.00 minimum** per withdrawal |
+| **Solana** (Q3 2026 median) | $0.0005 (**0.5%**) | $0.0005 (**0.1%**) |
 
-Fuentes: [Stripe Pricing](https://stripe.com/en-us/pricing) · [Stripe Currencies](https://docs.stripe.com/currencies) · [PayPal Ecuador](https://www.paypal.com/ec/business/paypal-business-fees) · [Blockworks Q3 2026](https://app.blockworks.com/report/solana-token-holder-report-q3-2026)
+Sources: [Stripe Pricing](https://stripe.com/en-us/pricing) · [Stripe Currencies](https://docs.stripe.com/currencies) · [PayPal Ecuador](https://www.paypal.com/ec/business/paypal-business-fees) · [Blockworks Q3 2026](https://app.blockworks.com/report/solana-token-holder-report-q3-2026)
 
-**La zona entre 0.01 y 0.49 USD es un vacío absoluto de mercado.** No es que sea caro: es que no existe.
+**The range between $0.01 and $0.49 is a market void.** It is not expensive — it does not exist.
 
-### Quien construye desde LatAm no puede cobrar
+### Builders in LatAm cannot charge
 
-[Stripe no opera](https://stripe.com/global) con cuentas locales en **Ecuador, Perú, Colombia ni Argentina**. En Sudamérica solo soporta Brasil y México. Una desarrolladora en Quito que quiera monetizar una herramienta tiene dos caminos: constituir una LLC en el extranjero, o perder el 56–65% con PayPal más 10 USD por cada retiro.
+[Stripe does not operate](https://stripe.com/global) with local accounts in **Ecuador, Peru, Colombia or Argentina**. In South America it supports only Brazil and Mexico. A developer in Quito who wants to monetize a tool has two options: incorporate abroad, or lose 56–65% to PayPal plus $10 on every withdrawal.
 
-Recaudar 20 micropagos de 0.50 USD —10 USD brutos— deja **0 USD netos** tras el retiro mínimo.
+Collecting 20 micropayments of $0.50 — $10 gross — leaves **$0 net** after the minimum withdrawal fee.
 
-### Quien consume paga de más
+### Consumers overpay
 
-En América Latina el usuario promedio mantiene **3.5 suscripciones** y gasta **444 USD al año**; el **80%** considera que hay demasiados servicios de suscripción ([Bango LATAM, N=6,400](https://bango.com/wp-content/uploads/2024/09/Bango_Global_Trends_Report.pdf)). En EE. UU., el **62%** declara que no puede pagar todas las suscripciones que necesita ([Bango 2025, N=5,000](https://bango.com/wp-content/uploads/2025/03/Bango_Subscriptions_Assemble.pdf)).
+In Latin America the average user keeps **3.5 subscriptions** and spends **$444 a year**; **80%** think there are too many subscription services ([Bango LATAM, N=6,400](https://bango.com/wp-content/uploads/2024/09/Bango_Global_Trends_Report.pdf)). In the US, **62%** say they cannot afford all the subscriptions they need ([Bango 2025, N=5,000](https://bango.com/wp-content/uploads/2025/03/Bango_Subscriptions_Assemble.pdf)).
 
-Un estudiante que necesita extraer el texto de un paper y escucharlo como audio hoy debe contratar [Firecrawl](https://www.firecrawl.dev/pricing) (**19 USD/mes**) y [ElevenLabs](https://elevenlabs.io/pricing/api) (**22 USD/mes**): **41 USD mensuales para una tarea de diez minutos**. Y los créditos prepagados que compre **caducan si cancela**.
+A student who needs to extract a paper's text and listen to it must subscribe to [Firecrawl](https://www.firecrawl.dev/pricing) (**$19/month**) and [ElevenLabs](https://elevenlabs.io/pricing/api) (**$22/month**): **$41 a month for a ten-minute task**. And any prepaid credits they buy **expire on cancellation**.
 
-### Y los agentes de IA no tienen tarjeta
+### And AI agents have no credit card
 
-Un agente autónomo no posee tarjeta de crédito, no puede crear una cuenta de usuario ni aceptar términos de servicio. El modelo de suscripción con clave API asume un humano con identidad bancaria detrás. Para una máquina que necesita llamar una API una vez, **no hay riel**.
+An autonomous agent has no credit card, cannot create a user account and cannot accept terms of service. The subscription-plus-API-key model assumes a human with a banking identity behind it. For a machine that needs to call an API once, **there is no rail**.
 
-### Lo que este proyecto decidió NO hacer
+### What this project deliberately did NOT do
 
-La investigación previa evaluó cuatro nichos y descartó explícitamente el comercio local P2P. En Ecuador, [Deuna](https://origen-portal.pichincha.com/deuna) supera los **6 millones de usuarios** y **620,000 comercios** cobrando **0.00 USD** entre personas. Fenómenos idénticos con Pix, Yape y Nequi.
+Prior research evaluated four niches and explicitly discarded local P2P commerce. In Ecuador, [Deuna](https://origen-portal.pichincha.com/deuna) exceeds **6 million users** and **620,000 merchants** charging **$0.00** between individuals. The same holds for Pix, Yape and Nequi.
 
-Para pagar un almuerzo en Cuenca, blockchain no aporta nada. **KipuRun solo ataca donde los rieles tradicionales fallan de verdad:** pagos globales, programables, por debajo de 0.50 USD, y máquina-a-máquina.
-
----
-
-## Por qué ahora
-
-Tres condiciones convergen en 2026, y ninguna existía hace dos años:
-
-1. **La red es suficientemente barata.** La comisión mediana real en Solana durante Q3 2026 promedió **0.0005 USD** y no superó 0.0007 USD ningún día. Sobre un cobro de 0.05 USD eso es 1.0% de fricción.
-2. **El estándar existe y tiene tracción.** [x402](https://solana.com/x402) sobre `HTTP 402 Payment Required` acumula **66 millones de transacciones** y **265,000 compradores y vendedores** en Solana.
-3. **El mercado objetivo está explotando.** El mercado global de APIs de IA se estima entre **57,850** ([MarketsandMarkets](https://www.prnewswire.com/news-releases/ai-api-market-worth-166-70-billion-by-2031--report-by-marketsandmarkets-302950337.html)) y **82,600 millones USD** ([Grand View Research](https://www.grandviewresearch.com/industry-analysis/ai-api-market-report)) en 2026, con proyecciones de 166.7B para 2031 y 575.7B para 2033.
-
-También hay una lección histórica que condiciona el diseño: **Blendle** registró 1 millón de usuarios pero solo ~150,000 llegaron a pagar alguna vez, y cerró su modelo de micropagos. **Coil** cerró en 2023. El micropago por *leer* fracasa porque el usuario no conoce la calidad antes de pagar.
-
-Por eso KipuRun **no cobra por contenido, cobra por ejecución**: pagas por un resultado determinista que no existía antes de tu petición.
+To pay for lunch in Cuenca, blockchain adds nothing. **KipuRun only attacks where traditional rails genuinely fail:** global, programmable payments under $0.50, and machine-to-machine.
 
 ---
 
-## La solución
+## Why now
 
-Una pasarela de micro-herramientas de IA con pago por ejecución, con **dos caras sobre el mismo contrato**:
+Three conditions converged in 2026, and none existed two years ago:
 
-| | Flujo humano | Flujo agente |
+1. **The network is cheap enough.** Solana's real median fee during Q3 2026 averaged **$0.0005** and never exceeded $0.0007 on any day. On a $0.05 charge that is 1.0% friction.
+2. **The standard exists and has traction.** [x402](https://solana.com/x402) over `HTTP 402 Payment Required` has **66 million transactions** and **265,000 buyers and sellers** on Solana.
+3. **The target market is exploding.** The global AI API market is estimated between **$57.85B** ([MarketsandMarkets](https://www.prnewswire.com/news-releases/ai-api-market-worth-166-70-billion-by-2031--report-by-marketsandmarkets-302950337.html)) and **$82.6B** ([Grand View Research](https://www.grandviewresearch.com/industry-analysis/ai-api-market-report)) in 2026, projected to $166.7B by 2031 and $575.7B by 2033.
+
+There is also a historical lesson that shapes the design: **Blendle** reached 1 million users but only ~150,000 ever paid, and shut down its micropayment model. **Coil** closed in 2023. Micropayment for *reading* fails because the user cannot judge quality before paying.
+
+That is why KipuRun **does not charge for content, it charges for execution**: you pay for a deterministic result that did not exist before your request.
+
+---
+
+## The solution
+
+A pay-per-execution gateway for AI micro-tools, with **two faces over the same contract**:
+
+| | Human flow | Agent flow |
 | :--- | :--- | :--- |
-| **Interfaz** | Web + wallet, 1 clic | `POST /run-tool` |
-| **Autenticación** | firma de wallet | ninguna |
-| **Requisitos** | ninguna cuenta | sin cuenta, sin API key, sin tarjeta |
-| **Resultado** | Markdown + audio en pantalla | JSON + MP3 en base64 |
+| **Interface** | Web + wallet, one click | `POST /run-tool` |
+| **Authentication** | wallet signature | none |
+| **Requirements** | no account | no account, no API key, no card |
+| **Result** | Markdown + audio on screen | JSON + base64 MP3 |
 
-Cada pago de 0.03 USDC se liquida **atómicamente en una sola transacción**:
+Every 0.03 USDC payment settles **atomically in a single transaction**:
 
-| Destino | Porcentaje | Monto |
+| Destination | Share | Amount |
 | :--- | ---: | ---: |
-| Creador del flujo | 80% | 0.024000 |
-| Fondo de reposición de créditos API | 17% | 0.005100 |
-| Tesorería del protocolo | 3% | 0.000900 |
+| Tool creator | 80% | 0.024000 |
+| API credit refill fund | 17% | 0.005100 |
+| Protocol treasury | 3% | 0.000900 |
 | **Total** | **100%** | **0.030000** |
 
-Sin intermediario que retenga fondos, sin umbral mínimo de retiro, sin esperar 15 días. El creador cobra en el mismo bloque.
+No intermediary holding funds, no minimum withdrawal threshold, no 15-day wait. The creator is paid in the same block.
 
 ---
 
-## Cómo funciona
+## How it works
 
 ```
-Humano (web + wallet)  ─┐
-                        ├─→  GATEWAY (Supabase Edge Function)
-Agente (CLI / MCP)     ─┘         │
-                                  │  1. sin X-PAYMENT  → 402 + cotización
-                                  │  2. con X-PAYMENT  → verifica recibo on-chain
-                                  │  3. solo entonces  → ejecuta las APIs
-                                  ▼
-                   ┌──────────────────────────────┐
-                   │  Programa Anchor (devnet)    │
-                   │  ToolRegistry  · precio+split│
-                   │  AccessReceipt · anti-replay │
-                   │  split atómico 80/17/3 USDC  │
-                   └──────────────────────────────┘
-                                  │
-                   Firecrawl (scrape) + ElevenLabs (TTS)
+Human (web + wallet)  ─┐
+                       ├─→  GATEWAY (Supabase Edge Function)
+Agent (CLI / MCP)     ─┘         │
+                                 │  1. no X-PAYMENT  → 402 + quote
+                                 │  2. with X-PAYMENT → verify receipt on-chain
+                                 │  3. only then     → call the APIs
+                                 ▼
+                  ┌──────────────────────────────┐
+                  │  Anchor program (devnet)     │
+                  │  ToolRegistry  · price+split │
+                  │  AccessReceipt · anti-replay │
+                  │  atomic 80/17/3 USDC split   │
+                  └──────────────────────────────┘
+                                 │
+                  Firecrawl (scrape) + ElevenLabs (TTS)
 ```
 
-### El ciclo 402, paso a paso
+### The 402 cycle, step by step
 
 ```
-→ POST /run-tool                      sin credenciales
-← 402 Payment Required                precio, red, requestHash, nonce, reparto
-→ pay_and_settle_call(requestHash)    firma on-chain
-← confirmada                          ~2 s
-→ POST /run-tool + X-PAYMENT          prueba de pago
-← 200 OK                              markdown + audio + recibo
+→ POST /run-tool                      no credentials
+← 402 Payment Required                price, network, requestHash, nonce, split
+→ pay_and_settle_call(requestHash)    signed on-chain
+← confirmed                           ~2 s
+→ POST /run-tool + X-PAYMENT          proof of payment
+← 200 OK                              markdown + audio + receipt
 ```
 
-### La decisión de diseño que lo sostiene todo
+### The design decision that holds it all together
 
-El `AccessReceipt` es un PDA sembrado con `[b"receipt", tool_pubkey, request_hash]`, donde:
+The `AccessReceipt` is a PDA seeded with `[b"receipt", tool_pubkey, request_hash]`, where:
 
 ```
 request_hash = sha256( tool_id || 0x00 || url || 0x00 || nonce )
 ```
 
-Una sola decisión resuelve tres problemas:
+One decision solves three problems:
 
-1. **Anti-replay sin código extra.** Si alguien reintenta la misma petición, `init` falla porque la cuenta ya existe. No puedes pagar una vez y ejecutar mil veces.
-2. **Verificación O(1).** El gateway no escanea firmas ni historial: deriva el PDA y hace un único `getAccountInfo`.
-3. **Prueba auditable y atada.** El gateway **recalcula** el hash desde el cuerpo recibido y lo compara. Pagar por una URL barata y ejecutar otra distinta es imposible.
+1. **Replay protection with no extra code.** If someone retries the same request, `init` fails because the account already exists. You cannot pay once and execute a thousand times.
+2. **O(1) verification.** The gateway scans no signatures and no history: it derives the PDA and makes a single `getAccountInfo`.
+3. **Auditable and bound proof.** The gateway **recomputes** the hash from the received body and compares. Paying for a cheap URL and executing a different one is impossible.
 
-### El orden de operaciones importa
+### Order of operations matters
 
-El gateway **nunca** gasta un crédito de Firecrawl o ElevenLabs antes de confirmar que el dinero se movió on-chain:
+The gateway **never** spends a Firecrawl or ElevenLabs credit before confirming the money moved on-chain:
 
 ```
-decodificar X-PAYMENT → recalcular hash → comparar → derivar PDA
-→ getAccountInfo → validar monto → SOLO ENTONCES ejecutar las APIs
+decode X-PAYMENT → recompute hash → compare → derive PDA
+→ getAccountInfo → validate amount → ONLY THEN call the APIs
 ```
 
 ---
 
-## Por qué esto no es un transfer disfrazado
+## Why this is not a disguised transfer
 
-El error más común en hackathons de Solana es presentar una transferencia SPL envuelta en un programa. Tres propiedades lo descartan aquí:
+The most common mistake in Solana hackathons is presenting an SPL transfer wrapped in a program. Three properties rule that out here:
 
-**1. Los destinos están grabados on-chain.** Las tres wallets se fijan en el `ToolRegistry` al registrar la herramienta y se validan con la constraint `address` en el momento del pago. Un cliente malicioso no puede redirigir el reparto hacia wallets propias.
+**1. Destinations are recorded on-chain.** The three wallets are fixed in the `ToolRegistry` when the tool is registered, and validated with an `address` constraint at payment time. A malicious client cannot redirect the split to its own wallets.
 
 ```rust
 #[account(mut, address = tool.creator_ata @ KipuError::InvalidDestination)]
 pub creator_ata: Account<'info, TokenAccount>,
 ```
 
-**2. El reparto es exacto, sin polvo perdido.** El remanente de la división entera va a tesorería, de modo que la suma de las tres partes es *exactamente* el precio. Hay un test que lo verifica como invariante.
+**2. The split is exact, with no dust lost.** The integer-division remainder goes to treasury, so the three parts sum to *exactly* the price. A test verifies this as an invariant.
 
 ```rust
 let treasury_amount = price.checked_sub(creator_amount)?.checked_sub(api_amount)?;
 ```
 
-**3. Atomicidad real.** Si una de las tres transferencias falla, la transacción completa se revierte. No existe un estado intermedio donde el creador cobró pero el fondo de API no.
+**3. Real atomicity.** If any of the three transfers fails, the whole transaction reverts. There is no intermediate state where the creator was paid but the API fund was not.
 
 ---
 
-## Pruébalo en 2 minutos
+## Try it in 2 minutes
 
-### Opción A — sin instalar nada (flujo agente)
+### Option A — nothing to install (agent flow)
 
-Un agente pide el recurso sin credenciales y el servidor responde con el precio:
+An agent requests the resource with no credentials and the server replies with a price:
 
 ```bash
 curl -i -X POST https://snwaxvxatwpwtyweespp.supabase.co/functions/v1/run-tool \
@@ -219,357 +221,357 @@ curl -i -X POST https://snwaxvxatwpwtyweespp.supabase.co/functions/v1/run-tool \
   -d '{"toolId":"research-audio","url":"https://solana.com/x402"}'
 ```
 
-Devuelve `402 Payment Required` con la cotización, la red, el `requestHash` y el reparto. **Sin cuenta, sin API key, sin tarjeta.** Es el camino que ningún riel tradicional puede servir.
+It returns `402 Payment Required` with the quote, the network, the `requestHash` and the split. **No account, no API key, no card.** This is the path no traditional rail can serve.
 
-### Opción B — desde el navegador (flujo humano)
+### Option B — from the browser (human flow)
 
-**1. Prepara la wallet.** Instala [Phantom](https://phantom.app) y ponla en **devnet**:
+**1. Set up the wallet.** Install [Phantom](https://phantom.app) and switch it to **devnet**:
 > Phantom → ⚙ Settings → *Developer Settings* → **Testnet Mode** → **Devnet**
 >
-> Si la dejas en mainnet, la firma falla con un error de simulación que no dice nada útil.
+> If you leave it on mainnet, signing fails with a simulation error that tells you nothing useful.
 
-**2. Consigue fondos de prueba.** El mint es propio, así que la autoridad de acuñación no puede vivir en el navegador. Clona el repo y ejecuta el faucet con tu dirección de Phantom:
+**2. Get test funds.** The mint is our own, so the mint authority cannot live in the browser. Clone the repo and run the faucet with your Phantom address:
 
 ```bash
 git clone https://github.com/Luis-Yanza/KipuRun.git && cd KipuRun && npm install
-npm run fund -- --address <TU_PUBKEY_DE_PHANTOM>
+npm run fund -- --address <YOUR_PHANTOM_PUBKEY>
 ```
 
-Recibirás **50 mUSDC** y **0.1 SOL** para comisiones.
+You will receive **50 mUSDC** and **0.1 SOL** for fees.
 
-**3. Abre [www.kipurun.me](https://www.kipurun.me)** y conecta la wallet.
+**3. Open [www.kipurun.me](https://www.kipurun.me)** and connect the wallet.
 
-**4. Pega un documento.** Puedes usar este, que ya está publicado y verificado:
+**4. Paste a document.** You can use this one, already published and verified:
 
 ```
 https://docs.google.com/document/d/1bXZzJBeSe-6JAV0WX6QwjbNHCxEnIltyDJ9kiVmlbfs/edit?usp=sharing
 ```
 
-**5. Pulsa «Extraer + briefing de audio — 0.030000 USDC»** y firma una vez.
+**5. Click "Extraer + briefing de audio — 0.030000 USDC"** and sign once.
 
-### Qué deberías ver
+### What you should see
 
 | | |
 | :--- | :--- |
-| Los tres saldos del reparto | suben en vivo: +0.024 / +0.0051 / +0.0009 |
-| La cuerda del kipu | gana un nudo, leído del contador on-chain |
-| Las tres fases | pago → firma → verificación, en verde |
-| El resultado | el Markdown extraído y un reproductor de audio |
-| El recibo | un ticket con el hash de la petición y su enlace al Explorer |
+| The three split balances | rise live: +0.024 / +0.0051 / +0.0009 |
+| The quipu cord | gains a knot, read from the on-chain counter |
+| The three phases | payment → signature → verification, in green |
+| The result | extracted Markdown and an audio player |
+| The receipt | a ticket with the request hash and its Explorer link |
 
 ---
 
-> **Sobre el documento de prueba:** tiene que ser un **Google Doc** o una página HTML pública. Un archivo subido a Drive (`drive.google.com/file/d/…`) **no funciona**: Firecrawl no puede procesar el visor dinámico ni la descarga binaria, y devuelve error 500. Si quieres usar uno propio, créalo como documento de Google y compártelo con «cualquiera con el enlace».
+> **About the test document:** it must be a **Google Doc** or a public HTML page. A file uploaded to Drive (`drive.google.com/file/d/…`) **does not work**: Firecrawl cannot process the dynamic viewer or the binary download, and returns a 500. To use your own, create it as a Google Doc and share it with "anyone with the link".
 
 ---
 
-## Evidencia on-chain
+## On-chain evidence
 
 | | |
 | :--- | :--- |
 | Cluster | devnet |
 | **Program ID** | [`ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA`](https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet) |
 | **Tool PDA** (`research-audio`, 0.03) | [`J67biJEQQYQiikrbbzZofG9DuSp3vja6tWfFFh9UdnHv`](https://explorer.solana.com/address/J67biJEQQYQiikrbbzZofG9DuSp3vja6tWfFFh9UdnHv?cluster=devnet) |
-| Mint de pago (mUSDC, 6 dec) | `HqmwFftFuYYG4qkcuomHF8UoAnG3po6U7ALms4XDsKL5` |
-| **Demo en vivo** | https://kipurun.me *(también en [kipurun.vercel.app](https://kipurun.vercel.app))* |
+| Payment mint (mUSDC, 6 dec) | `HqmwFftFuYYG4qkcuomHF8UoAnG3po6U7ALms4XDsKL5` |
+| **Live demo** | https://kipurun.me *(also at [kipurun.vercel.app](https://kipurun.vercel.app))* |
 | **Gateway (HTTP 402)** | `https://snwaxvxatwpwtyweespp.supabase.co/functions/v1/run-tool` |
 
-### Una ejecución real, liquidada en 999 ms
+### A real execution, settled in 999 ms
 
-| Destino | Delta |
+| Destination | Delta |
 | :--- | ---: |
-| Creador del flujo (80%) | +0.024000 |
-| Fondo de créditos API (17%) | +0.005100 |
-| Tesorería del protocolo (3%) | +0.000900 |
-| **Suma** | **0.030000** — exacto |
+| Tool creator (80%) | +0.024000 |
+| API credit fund (17%) | +0.005100 |
+| Protocol treasury (3%) | +0.000900 |
+| **Sum** | **0.030000** — exact |
 
-- Transacción: [`MQNqBHSJ9oSuf4t…`](https://explorer.solana.com/tx/MQNqBHSJ9oSuf4t34Nyao18SepfBAzgTqydFsZWQ9c6gS1Kmi9hxJwyfTW45vaB76Vq6wWdZzPfh6XQ5qTP8Fnb?cluster=devnet)
-- Recibo (`AccessReceipt` PDA): [`8D6T7MSNqcsHmru…`](https://explorer.solana.com/address/8D6T7MSNqcsHmruSuwmKguyJ6yNMWFKxhqH9MCb3E9oj?cluster=devnet)
+- Transaction: [`MQNqBHSJ9oSuf4t…`](https://explorer.solana.com/tx/MQNqBHSJ9oSuf4t34Nyao18SepfBAzgTqydFsZWQ9c6gS1Kmi9hxJwyfTW45vaB76Vq6wWdZzPfh6XQ5qTP8Fnb?cluster=devnet)
+- Receipt (`AccessReceipt` PDA): [`8D6T7MSNqcsHmru…`](https://explorer.solana.com/address/8D6T7MSNqcsHmruSuwmKguyJ6yNMWFKxhqH9MCb3E9oj?cluster=devnet)
 
-Reproducible con `npm run pay`.
+Reproducible with `npm run pay`.
 
-### Ciclo completo end-to-end, con APIs reales
+### Full end-to-end cycle, with real APIs
 
 ```
-→ POST /run-tool            sin cuenta, sin API key, sin tarjeta
+→ POST /run-tool            no account, no API key, no card
 ← 402 Payment Required      0.030000 USDC · solana-devnet
-→ firma pay_and_settle_call
-← confirmada en 1959 ms
-→ POST /run-tool con X-PAYMENT
-← 200 OK                    markdown 4657 caracteres · audio 919 KB · ejecución #6
+→ sign pay_and_settle_call
+← confirmed in 1959 ms
+→ POST /run-tool with X-PAYMENT
+← 200 OK                    markdown 4657 chars · audio 919 KB · execution #6
 ```
 
-### El gateway bloquea los cuatro casos
+### The gateway blocks all four cases
 
-| Caso | Resultado |
+| Case | Result |
 | :--- | :--- |
-| Petición sin `X-PAYMENT` | `402` + cotización |
-| Hash válido pero **sin pago on-chain** | `402` — *"recibo inexistente: el pago no ocurrió"* |
-| **Pago por una URL, ejecución de otra** | `400` — hash recalculado no coincide |
-| Pago real + reintento | verificación **pasa**, se ejecutan las APIs |
+| Request without `X-PAYMENT` | `402` + quote |
+| Valid hash but **no on-chain payment** | `402` — *"receipt does not exist: payment never happened"* |
+| **Paid for one URL, executing another** | `400` — recomputed hash does not match |
+| Real payment + retry | verification **passes**, APIs run |
 
 ### Tests
 
 ```
 kipurun
-  ✔ registra la herramienta con el precio y el reparto correctos
-  ✔ reparte el pago de forma exacta, sin polvo perdido
-  ✔ rechaza reutilizar el mismo requestHash (anti-replay)
-  ✔ rechaza un reparto que no suma 10000 bps
+  ✔ registers the tool with the correct price and split
+  ✔ splits the payment exactly, with no dust lost
+  ✔ rejects reusing the same requestHash (anti-replay)
+  ✔ rejects a split that does not sum to 10000 bps
 4 passing
 ```
 
-Corridos **contra el programa desplegado en devnet**, no contra un validador local.
+Run **against the program deployed on devnet**, not against a local validator.
 
 ---
 
-## Integración con los sponsors
+## Sponsor integrations
 
-| Sponsor | Uso | No decorativo porque… |
+| Sponsor | Use | Not decorative because… |
 | :--- | :--- | :--- |
-| **Solana** | Programa Anchor, liquidación atómica, PDAs deterministas | Es la única capa donde el ticket de 0.03 USD es viable |
-| **x402** | Estándar `HTTP 402` implementado en el gateway | Es lo que permite al agente pagar sin cuenta |
-| **Firecrawl** | Extracción del contenido web | Es la API cuyo costo por suscripción justifica el pay-per-call |
-| **ElevenLabs** | Síntesis de voz del briefing | Idem: 22 USD/mes vs. 0.03 por ejecución |
-| **Supabase** | Edge Function como gateway (Deno, sin servidor) | Verifica el recibo on-chain antes de gastar créditos |
+| **Solana** | Anchor program, atomic settlement, deterministic PDAs | It is the only layer where a $0.03 ticket is viable |
+| **x402** | `HTTP 402` standard implemented in the gateway | It is what lets an agent pay without an account |
+| **Firecrawl** | Web content extraction | It is the API whose subscription cost justifies pay-per-call |
+| **ElevenLabs** | Voice synthesis of the briefing | Same: $22/month vs. $0.03 per execution |
+| **Supabase** | Edge Function as the gateway (Deno, serverless) | Verifies the on-chain receipt before spending credits |
 
-El **17% del reparto** va precisamente al fondo que repone los créditos de Firecrawl y ElevenLabs: el modelo económico contempla el costo real de los sponsors, no los asume gratis.
+**17% of every payment** goes precisely to the fund that refills Firecrawl and ElevenLabs credits: the economics account for the sponsors' real cost instead of assuming it is free.
 
-### Tracks a los que aplica
+### Tracks this applies to
 
-| Track | Evidencia |
+| Track | Evidence |
 | :--- | :--- |
-| **Best App Overall on Solana** | Programa Anchor con lógica económica real, desplegado y verificado en devnet, con demo pública funcionando end-to-end |
-| **Best Agentic App on Solana** | Un agente paga una API sin cuenta, sin API key y sin tarjeta, vía `HTTP 402` + firma on-chain. Es el caso de uso que ningún riel tradicional puede servir — ver [`scripts/03-agent-demo.ts`](scripts/03-agent-demo.ts) |
-| **Best Solana app using Firecrawl** | Extracción real del contenido, ejecutada **solo después** de verificar el pago on-chain |
-| **Best Solana app built with ElevenLabs** | Síntesis de voz del briefing, con el 17% del reparto destinado a reponer sus créditos |
-| **Best Solana app using Supabase** | Edge Function (Deno) como gateway `402`, verificando el recibo on-chain antes de gastar créditos de API |
+| **Best App Overall on Solana** | Anchor program with real economic logic, deployed and verified on devnet, with a public demo working end to end |
+| **Best DeFi App on Solana** | USDC moved and split on-chain in one atomic transaction, serving the payment range traditional rails cannot |
+| **Best Agentic App on Solana** | An agent pays an API with no account, no API key and no card, via `HTTP 402` + on-chain signature — see [`scripts/03-agent-demo.ts`](scripts/03-agent-demo.ts) |
+| **Best Solana app using Firecrawl** | Real content extraction, executed **only after** verifying the on-chain payment |
+| **Best Solana app built with ElevenLabs** | Voice synthesis of the briefing, with 17% of the split going to refill its credits |
+| **Best Solana app using Supabase** | Edge Function (Deno) as the `402` gateway, verifying the receipt on-chain before spending API credits |
 
-**No aplica**, y se dice explícitamente: *Best Seeker Mobile App* (no hay app móvil nativa ni integración con Solana Mobile Stack), *Best Solana app powered by Pollar* (no se usa), *Best Solana game using Byte* (no es un juego).
-
-*Best DeFi App on Solana* es un caso límite: KipuRun es infraestructura de pagos programables, no un primitivo DeFi — no hay préstamos, swaps ni rendimiento.
+**Does not apply**, stated explicitly: *Best Seeker Mobile App* (no native mobile app, no Solana Mobile Stack integration), *Best Solana app powered by Pollar* (not used), *Best Solana game using Byte* (not a game).
 
 ---
 
-## Mercado y modelo de negocio
+## Market and business model
 
-| Nivel | Valor anual | Base |
+| Level | Annual value | Basis |
 | :--- | :--- | :--- |
-| **TAM** | 57,850 – 82,600 M USD | Mercado global de APIs de IA, 2026 (dos fuentes independientes) |
-| **SAM** | 578 – 1,652 M USD | *Estimación:* 1–2% del TAM en consumo desagregado (devs independientes, estudiantes sin tarjeta internacional, agentes vía HTTP 402) |
-| **SOM** (12–18 meses) | ~108,000 USD GMV | *Estimación:* 3,000 usuarios activos × 60 llamadas/mes × 0.05 USD |
+| **TAM** | $57.85B – $82.6B | Global AI API market, 2026 (two independent sources) |
+| **SAM** | $578M – $1,652M | *Estimate:* 1–2% of TAM in disaggregated consumption (independent devs, students without international cards, agents over HTTP 402) |
+| **SOM** (12–18 months) | ~$108,000 GMV | *Estimate:* 3,000 monthly active users × 60 calls/month × $0.05 |
 
-**Ingreso del protocolo:** 3% de cada ejecución. En el SOM proyectado, entre 5,400 y 10,800 USD anuales en comisiones netas.
+**Protocol revenue:** 3% of every execution. At the projected SOM, $5,400–$10,800 per year in net fees.
 
-> Las filas marcadas como *estimación* son cálculos derivados con supuestos explícitos, no datos primarios. El TAM sí proviene de reportes publicados.
+> Rows marked *estimate* are derived calculations with explicit assumptions, not primary data. The TAM does come from published reports.
 
-**Dato que falta y se levantará en campo:** no existe estadística del INEC ni del BCE que aísle el gasto mensual en herramientas de IA de estudiantes universitarios ecuatorianos. Se recoge como dato primario mediante entrevistas en la estación de Cuenca.
-
----
-
-## Qué está construido y qué no
-
-Transparencia sobre el alcance real, verificado end-to-end:
-
-### Funciona hoy
-
-- Programa Anchor desplegado en devnet con reparto atómico y recibo anti-replay
-- Gateway HTTP 402 público, verificando el pago on-chain antes de ejecutar
-- Frontend con wallet-adapter, reparto en vivo y recibo on-chain
-- Flujo de agente completo por CLI
-- Integración real con Firecrawl y ElevenLabs
-- 4/4 tests pasando contra devnet
-
-### No está construido (y se dice sin adornos)
-
-- **Escrow con reembolso automático.** Si el proveedor externo falla tras el pago, el gateway responde `502` con el PDA del recibo marcado como `refundable`, pero el reembolso no es automático.
-- **Marketplace multi-creador.** Hoy hay una herramienta registrada. El contrato soporta N, pero no hay interfaz para publicar.
-- **Mainnet.** Todo corre en devnet con un mint propio de 6 decimales.
-- **Selección de idioma del audio.** Se narra en el idioma del texto de origen.
+**Missing data, to be collected in the field:** no INEC or BCE statistic isolates monthly spending on AI tools by Ecuadorian university students. It is being gathered as primary data through interviews at the Cuenca station.
 
 ---
 
-## Cómo correrlo
+## What is built and what is not
 
-### 1. Dependencias
+Transparency about the real scope, verified end to end:
+
+### Works today
+
+- Anchor program deployed on devnet with atomic split and anti-replay receipt
+- Public HTTP 402 gateway, verifying payment on-chain before executing
+- Frontend with wallet-adapter, live split and on-chain receipt
+- Complete agent flow via CLI
+- Real Firecrawl and ElevenLabs integration
+- 4/4 tests passing against devnet
+
+### Not built (said plainly)
+
+- **Escrow with automatic refund.** If the external provider fails after payment, the gateway returns `502` with the receipt PDA marked `refundable`, but the refund is not automatic.
+- **Multi-creator marketplace.** One tool is registered today. The contract supports N, but there is no publishing interface.
+- **Mainnet.** Everything runs on devnet with our own 6-decimal mint.
+- **Audio language selection.** It narrates in the language of the source text.
+
+---
+
+## Running it locally
+
+### 1. Dependencies
 
 ```bash
 npm install
 ```
 
-Necesitas además Rust, Solana CLI y Anchor. Si `anchor build` falla, el programa compila igual en [Solana Playground](https://beta.solpg.io): pega `programs/kipurun/src/lib.rs`, despliega, y guarda el IDL en `target/idl/kipurun.json`.
+You also need Rust, Solana CLI and Anchor. If `anchor build` fails, the program compiles just as well in [Solana Playground](https://beta.solpg.io): paste `programs/kipurun/src/lib.rs`, deploy, and save the IDL to `target/idl/kipurun.json`.
 
-Versiones verificadas:
+Verified versions:
 
 | | |
 | :--- | :--- |
 | `anchor-cli` / `anchor-lang` / `anchor-spl` | 1.2.2 |
-| `@coral-xyz/anchor` (cliente TS) | 0.31.1 — el npm va versionado aparte del crate |
+| `@coral-xyz/anchor` (TS client) | 0.31.1 — the npm package is versioned separately from the crate |
 | Solana CLI (Agave) | 4.1.2 |
 | Rust (host) | 1.100.1 |
-| platform-tools SBF | v1.57 |
+| SBF platform-tools | v1.57 |
 
-> **Si cambias la versión del CLI**, alinea `anchor-lang` y `anchor-spl` en `programs/kipurun/Cargo.toml`. Un mismatch es la causa más común de errores de build incomprensibles.
+> **If you change the CLI version**, align `anchor-lang` and `anchor-spl` in `programs/kipurun/Cargo.toml`. A mismatch is the most common cause of incomprehensible build errors.
 
 <details>
-<summary><strong>macOS 12 (Monterey) en Intel: el linker de Solana no arranca</strong></summary>
+<summary><strong>macOS 12 (Monterey) on Intel: the Solana linker will not start</strong></summary>
 
-El `rust-lld` de platform-tools fue compilado contra una libc++ de macOS 13+ y busca el símbolo `std::__1::__libcpp_verbose_abort`, ausente en Monterey. El build falla con `rust-lld failed: signal: 6 (SIGABRT)`.
+The `rust-lld` shipped with platform-tools was compiled against a macOS 13+ libc++ and looks for `std::__1::__libcpp_verbose_abort`, absent on Monterey. The build fails with `rust-lld failed: signal: 6 (SIGABRT)`.
 
-Solución aplicada (sin sudo ni Homebrew):
+Applied fix (no sudo, no Homebrew):
 
-1. Compilar un dylib que reexporte la libc++ del sistema y añada el símbolo faltante.
-2. Repuntar los 28 binarios de platform-tools con `install_name_tool -change`.
+1. Build a dylib that re-exports the system libc++ and adds the missing symbol.
+2. Repoint the 28 platform-tools binaries with `install_name_tool -change`.
 
-El shim vive en `~/.local/lib/libcxx-monterey-shim.dylib`; los originales quedan como `*.orig` en `~/.cache/solana/v1.57/platform-tools/`. Si borras ese caché, repite el paso 2.
+The shim lives at `~/.local/lib/libcxx-monterey-shim.dylib`; originals are kept as `*.orig` in `~/.cache/solana/v1.57/platform-tools/`. If you clear that cache, repeat step 2.
 
-La CLI de Solana también se enlaza contra `libusb` (wallets hardware), que normalmente viene de Homebrew. Sin brew, se compila desde fuente a `~/.local` y se expone con `DYLD_FALLBACK_LIBRARY_PATH`.
+The Solana CLI also links against `libusb` (hardware wallets), normally provided by Homebrew. Without brew, it is built from source into `~/.local` and exposed with `DYLD_FALLBACK_LIBRARY_PATH`.
 </details>
 
-### 2. Programa
+### 2. Program
 
 ```bash
-anchor keys list     # copia el Program ID a declare_id!() y Anchor.toml
+anchor keys list     # copy the Program ID into declare_id!() and Anchor.toml
 anchor build
 anchor deploy --provider.cluster devnet
 anchor test
 ```
 
-### 3. Entorno de pago en devnet
+### 3. Devnet payment environment
 
 ```bash
-npm run setup       # mint de 6 decimales, 4 wallets, ATAs, 100 mUSDC
-npm run init-tool   # registra "research-audio" a 0.03
+npm run setup       # 6-decimal mint, 4 wallets, ATAs, 100 mUSDC
+npm run init-tool   # registers "research-audio" at 0.03
 ```
 
-Ambos imprimen las variables para tus `.env`. El estado queda en `.kipurun/` (gitignored — **contiene claves privadas de devnet**).
+Both print the variables for your `.env` files. State is written to `.kipurun/` (gitignored — **it contains devnet private keys**).
 
 ### 4. Gateway
 
-En local corre con **Deno**, sin Docker (`supabase functions serve` exige Docker; `deno run` no, y el código es Deno-nativo igual):
+Locally it runs on **Deno**, with no Docker (`supabase functions serve` requires Docker; `deno run` does not, and the code is Deno-native anyway):
 
 ```bash
-cp apps/gateway/.env.example apps/gateway/.env   # rellena las keys
-npm run gateway:dev                              # :8000, con --watch
+cp apps/gateway/.env.example apps/gateway/.env   # fill in the keys
+npm run gateway:dev                              # :8000, with --watch
 ```
 
-Para producción:
+For production:
 
 ```bash
-npm run gateway:secrets    # sube las vars como secrets de Supabase
+npm run gateway:secrets    # upload the vars as Supabase secrets
 npm run gateway:deploy
 ```
 
-`--no-verify-jwt` es necesario para que un agente llame sin cuenta de Supabase — que es justamente el punto del producto.
+`--no-verify-jwt` is required so an agent can call without a Supabase account — which is exactly the point of the product.
 
-### 5. Flujo de agente
+### 5. Agent flow
 
 ```bash
-npm run demo
-npm run demo:replay    # incluye la prueba de anti-replay
+npm run demo           # full cycle
+npm run demo:ensayo    # stops at the 402, spends no credits
+npm run demo:replay    # includes the anti-replay check
 ```
 
 ### 6. Frontend
 
 ```bash
-npm run fund -- --address <tu_pubkey_de_phantom>   # faucet: mUSDC + SOL
-npm run web:dev                                     # http://localhost:3000
+npm run fund -- --address <your_phantom_pubkey>   # faucet: mUSDC + SOL
+npm run web:dev                                    # http://localhost:3000
 ```
 
-El mint es propio, así que la autoridad de acuñación vive en la wallet de la CLI y no puede estar en el navegador: `npm run fund` hace de faucet para la wallet del demo.
+The mint is our own, so the mint authority lives in the CLI wallet and cannot be in the browser: `npm run fund` acts as the faucet for the demo wallet.
 
 ---
 
-## Estructura del repo
+## Repo structure
 
 ```
 KipuRun/
-├── programs/kipurun/src/lib.rs    ← el programa Anchor (corazón técnico)
-├── packages/sdk/src/index.ts      ← PDAs, request hash, verificación (compartido)
+├── programs/kipurun/src/lib.rs    ← the Anchor program (technical core)
+├── packages/sdk/src/index.ts      ← PDAs, request hash, verification (shared)
 ├── scripts/
 │   ├── 01-setup-mint.ts           ← mint + 4 wallets + faucet
-│   ├── 02-init-tool.ts            ← registra la herramienta on-chain
-│   ├── 03-agent-demo.ts           ← ciclo 402 completo (para el video)
-│   ├── 04-pay-once.ts             ← pago directo sin gateway (debug + links)
-│   └── 05-fund-wallet.ts          ← faucet para wallets de navegador
-├── tests/kipurun.ts               ← split exacto · anti-replay · split inválido
-├── apps/gateway/                  ← Edge Function con HTTP 402 (Deno)
+│   ├── 02-init-tool.ts            ← registers the tool on-chain
+│   ├── 03-agent-demo.ts           ← full 402 cycle (used in the video)
+│   ├── 04-pay-once.ts             ← direct payment, no gateway (debug + links)
+│   └── 05-fund-wallet.ts          ← faucet for browser wallets
+├── tests/kipurun.ts               ← exact split · anti-replay · invalid split
+├── apps/gateway/                  ← Edge Function with HTTP 402 (Deno)
 └── apps/web/                      ← Next.js 16 + wallet-adapter
-    └── src/lib/kipurun.ts         ← construye la instrucción a mano, sin Anchor
+    └── src/lib/kipurun.ts         ← builds the instruction by hand, no Anchor
 ```
 
-### Decisiones técnicas que no son obvias
+### Non-obvious technical decisions
 
-1. **El frontend no usa `@coral-xyz/anchor`.** La instrucción `pay_and_settle_call` es un discriminador de 8 bytes más 32 de hash, así que se codifica a mano. Eso evita arrastrar el coder de borsh al bundle y el polyfill global de `Buffer` que exige — una de las formas más comunes de romper una app de Solana en Next.
-2. **El SDK compartido no usa `Buffer`.** Usa `Uint8Array` y Web Crypto, de modo que el mismo archivo corre en Node, Deno y navegador sin polyfills.
-3. **`computeRequestHash` está duplicado a propósito** en el SDK y en el gateway, porque el gateway corre en Deno y no comparte bundle. Ambas copias llevan una advertencia: si divergen, todos los pagos se rechazan.
-4. **No hay polling de saldos.** El RPC público de devnet responde `429` con facilidad; los saldos se leen al montar, tras cada pago y con refresco manual.
-
----
-
-## Nota técnica para el jurado
-
-Solana confirma de forma **optimista en ~350 ms** (duración del slot en 2026). La **finalidad determinista completa** toma actualmente ~12.8 segundos; la actualización **Alpenglow** apunta a 150 ms y entró en pruebas públicas en septiembre de 2026.
-
-KipuRun opera sobre confirmación optimista, que es lo apropiado para este ticket: el costo de un reorg sobre 0.03 USDC es inferior al costo de esperar la finalidad. Se señala explícitamente para no confundir ambos conceptos.
+1. **The frontend does not use `@coral-xyz/anchor`.** The `pay_and_settle_call` instruction is an 8-byte discriminator plus 32 bytes of hash, so it is encoded by hand. That avoids pulling the borsh coder into the bundle along with the global `Buffer` polyfill it requires — one of the most common ways to break a Solana app on Next.
+2. **The shared SDK does not use `Buffer`.** It uses `Uint8Array` and Web Crypto, so the same file runs in Node, Deno and the browser with no polyfills.
+3. **`computeRequestHash` is duplicated on purpose** in the SDK and the gateway, because the gateway runs on Deno and shares no bundle. Both copies carry a warning: if they diverge, every payment is rejected.
+4. **No balance polling.** The public devnet RPC returns `429` easily; balances are read on mount, after each payment, and on manual refresh.
 
 ---
 
-## Aplicaciones futuras
+## Technical note for judges
 
-La demo narra un paper, pero eso es el *caso de uso de muestra*, no el producto. Lo que KipuRun construye es un **riel de cobro por ejecución verificable**. Cualquier cosa que hoy se venda por suscripción pudiendo venderse por uso cabe aquí.
+Solana confirms **optimistically in ~350 ms** (2026 slot time). **Full deterministic finality** currently takes ~12.8 seconds; the **Alpenglow** upgrade targets 150 ms and entered public testing in September 2026.
 
-### Donde esto aplica directamente
+KipuRun operates on optimistic confirmation, which is appropriate for this ticket size: the cost of a reorg on 0.03 USDC is lower than the cost of waiting for finality. This is stated explicitly so the two concepts are not conflated.
 
-**Economía máquina-a-máquina.** Es la aplicación que ninguna alternativa cubre. Un agente que necesita hacer OCR de un documento una sola vez, un agente de investigación comprando acceso a una base de datos por consulta, un enjambre de agentes repartiéndose tareas y pagándose entre sí. No tienen tarjeta; sí tienen wallet.
+---
 
-**Datos y cómputo por consulta.** Datasets limpios, APIs de scraping, endpoints de inferencia, simulaciones científicas. Hoy todos se venden en paquetes mensuales que el usuario esporádico subsidia. El `ToolRegistry` ya soporta N herramientas con precios distintos: falta solo la interfaz para publicarlas.
+## Future applications
 
-**Monetización para builders excluidos.** El reparto 80/17/3 generaliza a cualquier creador de herramientas. Una desarrolladora en Quito, La Paz o Lima publica un endpoint, fija su precio y cobra globalmente sin constituir una LLC en EE. UU. ni perder el 65% en comisiones. Este es el vector de crecimiento real del lado de la oferta.
+The demo narrates a paper, but that is the *sample use case*, not the product. What KipuRun builds is a **rail for verifiable pay-per-execution**. Anything sold today by subscription that could be sold by usage fits here.
 
-**Acceso educativo en mercados emergentes.** Universidades donde el estudiante promedio no tiene tarjeta internacional. Pagar 0.03 USD por una ejecución es viable donde 20 USD/mes no lo es. La red de **1,700+ universidades** alcanzada por Dev3pack es una cabeza de playa natural.
+### Where this applies directly
 
-**Archivos y conocimiento por acceso.** Hemerotecas, bases de datos académicas, registros públicos. El micropago falló en noticias (lección de Blendle) porque el lector no conoce la calidad antes de pagar; funciona cuando el recurso entrega **utilidad determinista**: un dato estructurado, un documento procesado, una consulta resuelta.
+**Machine-to-machine economy.** This is the application no alternative covers. An agent that needs to OCR a document once, a research agent buying database access per query, a swarm of agents splitting tasks and paying each other. They have no card; they do have a wallet.
 
-### Oportunidades de negocio
+**Data and compute per query.** Clean datasets, scraping APIs, inference endpoints, scientific simulations. All sold today in monthly bundles that the occasional user subsidizes. The `ToolRegistry` already supports N tools at different prices: only the publishing interface is missing.
 
-| Oportunidad | Por qué encaja |
+**Monetization for excluded builders.** The 80/17/3 split generalizes to any tool creator. A developer in Quito, La Paz or Lima publishes an endpoint, sets a price and gets paid globally without incorporating a US LLC or losing 65% to fees. This is the real growth vector on the supply side.
+
+**Educational access in emerging markets.** Universities where the average student has no international card. Paying $0.03 per execution is viable where $20/month is not. The **1,700+ university** network Dev3pack reaches is a natural beachhead.
+
+**Archives and knowledge per access.** Newspaper archives, academic databases, public records. Micropayment failed for news (the Blendle lesson) because readers cannot judge quality before paying; it works when the resource delivers **deterministic utility**: a structured datum, a processed document, a resolved query.
+
+### Business opportunities
+
+| Opportunity | Why it fits |
 | :--- | :--- |
-| **The Bridge Accelerator** (dic. 2026) | Continuidad natural post-hackathon con producto funcionando en devnet |
-| **Alianza con los sponsors** | Firecrawl y ElevenLabs ganan un canal de distribución hacia usuarios que hoy no pueden pagarles una suscripción |
-| **Grants del ecosistema Solana** | x402 es prioridad declarada del ecosistema; esta es una implementación funcional con tracción demostrable |
-| **Universidades andinas** | Canal de adquisición de bajo costo con encaje cultural y geográfico |
-| **Servidor MCP** | Distribución pasiva: los agentes descubren y pagan herramientas sin integración manual |
+| **The Bridge Accelerator** (Dec 2026) | Natural post-hackathon continuity with a product working on devnet |
+| **Partnership with sponsors** | Firecrawl and ElevenLabs gain a distribution channel to users who cannot afford a subscription today |
+| **Solana ecosystem grants** | x402 is a declared ecosystem priority; this is a working implementation with demonstrable traction |
+| **Andean universities** | Low-cost acquisition channel with cultural and geographic fit |
+| **MCP server** | Passive distribution: agents discover and pay for tools with no manual integration |
 
-### El techo de esta idea
+### The ceiling of this idea
 
-Si el consumo de APIs se desagrega —y la tracción de x402 sugiere que va en esa dirección— el riel de cobro por ejecución deja de ser un nicho y pasa a ser infraestructura. KipuRun apunta a ser ese riel para quienes hoy están fuera: builders de mercados emergentes y agentes sin identidad bancaria.
+If API consumption disaggregates — and x402's traction suggests it is heading that way — the pay-per-execution rail stops being a niche and becomes infrastructure. KipuRun aims to be that rail for those currently locked out: builders in emerging markets and agents with no banking identity.
 
 ---
 
 ## Roadmap
 
-| Fase | Qué |
+| Phase | What |
 | :--- | :--- |
-| **Inmediato** | Escrow con reembolso automático ante `5xx` del proveedor externo |
-| **Corto** | Marketplace multi-creador: cualquiera publica un endpoint, fija precio y cobra global sin LLC en EE. UU. |
-| **Corto** | Servidor MCP para que los agentes descubran y paguen herramientas sin integración manual |
-| **Medio** | Reputación on-chain derivada del contador verificable de ejecuciones |
-| **Medio** | Precios por tramo (corto / medio / largo) como herramientas separadas en el registry |
+| **Immediate** | Escrow with automatic refund on external provider `5xx` |
+| **Short** | Multi-creator marketplace: anyone publishes an endpoint, sets a price and gets paid globally without a US LLC |
+| **Short** | MCP server so agents discover and pay for tools with no manual integration |
+| **Medium** | On-chain reputation derived from the verifiable execution counter |
+| **Medium** | Tiered pricing (short / medium / long) as separate tools in the registry |
 
 ---
 
-## Equipo
+## Team
 
-**Equipo KipuRun**
-**Luis Yanza** — estudiante de la Universidad de Cuenca, Ecuador.
+**KipuRun Team**
+**Luis Yanza** — student at Universidad de Cuenca, Ecuador.
 
-Construido desde la estación oficial del Dev3pack Hackathon en Cuenca.
+Built at the official Dev3pack Hackathon station in Cuenca.
 
-El encaje fundador-mercado no es retórico. Son las dos caras del problema, vividas en primera persona: no poder abrir una pasarela global para cobrar desde Ecuador, y no poder costear 41 USD al mes en suscripciones de IA para investigar y construir desde la región andina. KipuRun es la herramienta que su propio autor necesitaba.
+The founder-market fit is not rhetorical. It is both sides of the problem, lived firsthand: being unable to open a global payment gateway to charge from Ecuador, and being unable to afford $41 a month in AI subscriptions to research and build from the Andean region. KipuRun is the tool its own author needed.
 
 ---
 
-## Licencia
+## License
 
 MIT
