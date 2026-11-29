@@ -24,3 +24,6 @@ dist/
 *.log
 .vercel
 .env*
+
+# Artefactos locales del CLI de Supabase
+**/supabase/.temp/
