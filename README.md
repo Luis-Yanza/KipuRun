@@ -1,13 +1,32 @@
-# KipuRun
+<p align="center">
+  <img src="docs/brand/kipurun-banner-3x1-1500x500.png" alt="KipuRun — Pay-per-execution AI on Solana" width="100%">
+</p>
 
-**Micropagos por ejecución verificada sobre Solana.**
-Paga 0.03 USDC por una ejecución de IA — sin cuenta, sin suscripción, sin tarjeta de crédito.
+<p align="center">
+  <strong>Micropagos por ejecución verificada sobre Solana.</strong><br>
+  Paga 0.03 USDC por una ejecución de IA — sin cuenta, sin suscripción, sin tarjeta de crédito.
+</p>
 
-### → **[kipurun.me](https://kipurun.me)** · devnet · [video del pitch](#) · [programa en Explorer](https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet)
+<p align="center">
+  <a href="https://kipurun.me"><b>kipurun.me</b></a> ·
+  <a href="#pruébalo-en-2-minutos">cómo probarlo</a> ·
+  <a href="https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet">programa en Explorer</a> ·
+  <a href="#">video del pitch</a>
+</p>
+
+<p align="center">
+  <img alt="Solana devnet" src="https://img.shields.io/badge/Solana-devnet-14F195?style=flat-square&labelColor=0e0e10">
+  <img alt="Anchor 1.2.2" src="https://img.shields.io/badge/Anchor-1.2.2-FF6B35?style=flat-square&labelColor=0e0e10">
+  <img alt="x402" src="https://img.shields.io/badge/HTTP-402-8b5cf6?style=flat-square&labelColor=0e0e10">
+  <img alt="tests 4/4" src="https://img.shields.io/badge/tests-4%2F4-10b981?style=flat-square&labelColor=0e0e10">
+  <img alt="MIT" src="https://img.shields.io/badge/license-MIT-888?style=flat-square&labelColor=0e0e10">
+</p>
+
+---
 
 > **Dev3pack Global Hackathon 2026** · Local Build Station: Cuenca, Ecuador
 >
-> El *kipu* andino registraba cuentas mediante nudos verificables en cuerdas. KipuRun hace lo mismo con recibos on-chain: cada ejecución deja su propio nudo, atado criptográficamente a la petición que lo originó.
+> El *kipu* andino registraba cuentas mediante nudos verificables en cuerdas. KipuRun hace lo mismo con recibos on-chain: cada ejecución deja su propio nudo, atado criptográficamente a la petición que lo originó. Los tres nudos del logo son los tres destinos del reparto: **80%** al creador, **17%** al fondo de APIs, **3%** al protocolo.
 
 ---
 
@@ -18,7 +37,7 @@ Paga 0.03 USDC por una ejecución de IA — sin cuenta, sin suscripción, sin ta
 3. [La solución](#la-solución)
 4. [Cómo funciona](#cómo-funciona)
 5. [Por qué esto no es un transfer disfrazado](#por-qué-esto-no-es-un-transfer-disfrazado)
-6. [Pruébalo en 60 segundos](#pruébalo-en-60-segundos)
+6. [Pruébalo en 2 minutos](#pruébalo-en-2-minutos)
 7. [Evidencia on-chain](#evidencia-on-chain)
 8. [Integración con los sponsors](#integración-con-los-sponsors)
 9. [Mercado y modelo de negocio](#mercado-y-modelo-de-negocio)
@@ -188,18 +207,11 @@ let treasury_amount = price.checked_sub(creator_amount)?.checked_sub(api_amount)
 
 ---
 
-## Pruébalo en 60 segundos
+## Pruébalo en 2 minutos
 
-### Como humano
+### Opción A — sin instalar nada (flujo agente)
 
-1. Abre **[kipurun.me](https://kipurun.me)**
-2. Conecta Phantom **en devnet** (Settings → Developer Settings → Devnet)
-3. Pide fondos de prueba: `npm run fund -- --address <tu_pubkey>`
-4. Pega una URL y pulsa **Ejecutar**
-
-Verás los tres saldos del reparto subir en vivo, el nudo nuevo en la cuerda del kipu, y el recibo on-chain con su enlace al Explorer.
-
-### Como agente
+Un agente pide el recurso sin credenciales y el servidor responde con el precio:
 
 ```bash
 curl -i -X POST https://snwaxvxatwpwtyweespp.supabase.co/functions/v1/run-tool \
@@ -207,8 +219,47 @@ curl -i -X POST https://snwaxvxatwpwtyweespp.supabase.co/functions/v1/run-tool \
   -d '{"toolId":"research-audio","url":"https://solana.com/x402"}'
 ```
 
-Responde `402 Payment Required` con la cotización completa. Sin credenciales, sin cuenta.
-El ciclo entero automatizado está en [`scripts/03-agent-demo.ts`](scripts/03-agent-demo.ts) (`npm run demo`).
+Devuelve `402 Payment Required` con la cotización, la red, el `requestHash` y el reparto. **Sin cuenta, sin API key, sin tarjeta.** Es el camino que ningún riel tradicional puede servir.
+
+### Opción B — desde el navegador (flujo humano)
+
+**1. Prepara la wallet.** Instala [Phantom](https://phantom.app) y ponla en **devnet**:
+> Phantom → ⚙ Settings → *Developer Settings* → **Testnet Mode** → **Devnet**
+>
+> Si la dejas en mainnet, la firma falla con un error de simulación que no dice nada útil.
+
+**2. Consigue fondos de prueba.** El mint es propio, así que la autoridad de acuñación no puede vivir en el navegador. Clona el repo y ejecuta el faucet con tu dirección de Phantom:
+
+```bash
+git clone https://github.com/Luis-Yanza/KipuRun.git && cd KipuRun && npm install
+npm run fund -- --address <TU_PUBKEY_DE_PHANTOM>
+```
+
+Recibirás **50 mUSDC** y **0.1 SOL** para comisiones.
+
+**3. Abre [www.kipurun.me](https://www.kipurun.me)** y conecta la wallet.
+
+**4. Pega un documento.** Puedes usar este, que ya está publicado y verificado:
+
+```
+https://docs.google.com/document/d/1bXZzJBeSe-6JAV0WX6QwjbNHCxEnIltyDJ9kiVmlbfs/edit?usp=sharing
+```
+
+**5. Pulsa «Extraer + briefing de audio — 0.030000 USDC»** y firma una vez.
+
+### Qué deberías ver
+
+| | |
+| :--- | :--- |
+| Los tres saldos del reparto | suben en vivo: +0.024 / +0.0051 / +0.0009 |
+| La cuerda del kipu | gana un nudo, leído del contador on-chain |
+| Las tres fases | pago → firma → verificación, en verde |
+| El resultado | el Markdown extraído y un reproductor de audio |
+| El recibo | un ticket con el hash de la petición y su enlace al Explorer |
+
+---
+
+> **Sobre el documento de prueba:** tiene que ser un **Google Doc** o una página HTML pública. Un archivo subido a Drive (`drive.google.com/file/d/…`) **no funciona**: Firecrawl no puede procesar el visor dinámico ni la descarga binaria, y devuelve error 500. Si quieres usar uno propio, créalo como documento de Google y compártelo con «cualquiera con el enlace».
 
 ---
 
