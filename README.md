@@ -8,10 +8,10 @@
 </p>
 
 <p align="center">
-  <a href="https://kipurun.me"><b>kipurun.me</b></a> ·
+  <a href="https://www.kipurun.me"><b>www.kipurun.me</b></a> ·
   <a href="#try-it-in-2-minutes">try it</a> ·
   <a href="https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet">program on Explorer</a> ·
-  <a href="#">pitch video</a>
+  <a href="https://youtu.be/V42efX-9vpE">pitch video</a>
 </p>
 
 <p align="center">
@@ -273,7 +273,7 @@ https://docs.google.com/document/d/1bXZzJBeSe-6JAV0WX6QwjbNHCxEnIltyDJ9kiVmlbfs/
 | **Program ID** | [`ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA`](https://explorer.solana.com/address/ETkTg3LHtfjkb77Q1PaEA8GxSwCWzrFAziKpEdNtZaAA?cluster=devnet) |
 | **Tool PDA** (`research-audio`, 0.03) | [`J67biJEQQYQiikrbbzZofG9DuSp3vja6tWfFFh9UdnHv`](https://explorer.solana.com/address/J67biJEQQYQiikrbbzZofG9DuSp3vja6tWfFFh9UdnHv?cluster=devnet) |
 | Payment mint (mUSDC, 6 dec) | `HqmwFftFuYYG4qkcuomHF8UoAnG3po6U7ALms4XDsKL5` |
-| **Live demo** | https://kipurun.me *(also at [kipurun.vercel.app](https://kipurun.vercel.app))* |
+| **Live demo** | https://www.kipurun.me *(also at [kipurun.vercel.app](https://kipurun.vercel.app))* |
 | **Gateway (HTTP 402)** | `https://snwaxvxatwpwtyweespp.supabase.co/functions/v1/run-tool` |
 
 ### A real execution, settled in 999 ms
