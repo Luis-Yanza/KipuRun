@@ -164,7 +164,9 @@ async function scrapeWithFirecrawl(url: string): Promise<string> {
       "Content-Type": "application/json",
       Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
     },
-    body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: true }),
+    // maxAge 0 fuerza una extraccion fresca: con el cache por defecto, editar
+    // el documento de origen no se refleja y la demo narra texto viejo.
+    body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: true, maxAge: 0 }),
   });
 
   if (!res.ok) {
@@ -233,6 +235,9 @@ function buildBriefing(markdown: string): string {
     // Los saltos de parrafo se vuelven ". ", asi que un parrafo que ya
     // terminaba en punto produce "..", audible como un tropiezo en el TTS.
     .replace(/\.\s*\.+/g, ".")
+    // Restituye el espacio tras un punto cuando el documento de origen lo
+    // omite ("credito.KipuRun"): el TTS lo leeria como una sola palabra.
+    .replace(/([\p{Ll}\p{N}])\.([\p{Lu}])/gu, "$1. $2")
     // Un encabezado eliminado al inicio deja un ". " huerfano al colapsar.
     .replace(/^[\s.]+/, "")
     .trim();
