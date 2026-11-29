@@ -178,15 +178,31 @@ async function main() {
   console.log(`${green("←")} ${bold("200 OK")}`);
   console.log(`   markdown:  ${result.markdown?.length ?? 0} caracteres`);
 
+  let audioPath: string | null = null;
   if (result.audioBase64) {
     const audio = Buffer.from(result.audioBase64, "base64");
-    const out = path.join(STATE_DIR, "demo-audio.mp3");
-    fs.writeFileSync(out, audio);
-    console.log(`   audio:     ${(audio.length / 1024).toFixed(0)} KB -> ${path.relative(process.cwd(), out)}`);
+    audioPath = path.join(STATE_DIR, "demo-audio.mp3");
+    fs.writeFileSync(audioPath, audio);
+    console.log(
+      `   audio:     ${(audio.length / 1024).toFixed(0)} KB -> ${path.relative(process.cwd(), audioPath)}`,
+    );
   }
 
   console.log(`   ejecucion: #${result.executionIndex}`);
   console.log(`   recibo:    ${dim(explorerAddressUrl(receiptPda))}`);
+
+  // El terminal no reproduce audio por si solo. Con --play se lanza el
+  // reproductor del sistema para que la demo del video termine sonando.
+  if (audioPath && process.argv.includes("--play")) {
+    console.log(`\n${yellow("♪")} reproduciendo el briefing...`);
+    try {
+      const { execFileSync } = await import("node:child_process");
+      const player = process.platform === "darwin" ? "afplay" : "aplay";
+      execFileSync(player, [audioPath], { stdio: "ignore" });
+    } catch {
+      console.log(`   (no se pudo reproducir: abre ${path.relative(process.cwd(), audioPath)} a mano)`);
+    }
+  }
 
   // ----------------------------------------- 4. prueba de anti-replay (opcional)
   if (process.argv.includes("--test-replay")) {
